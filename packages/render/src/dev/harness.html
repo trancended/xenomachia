@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>XENOMACHIA — poligon renderu</title>
+    <style>
+      /* Strona jest CIEMNA, bo arena jest ciemna (05-RENDER §1). Jasne tło
+         przeglądarki kłamałoby o kontraście sylwetek. */
+      :root {
+        color-scheme: dark;
+        --ink: #cfd6e4;
+        --dim: #6d7789;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #05070a;
+        color: var(--ink);
+        font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+        overflow: hidden;
+      }
+      #view {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      /* HUD jest POZA potokiem renderowania (05-RENDER §2 pkt 8): zawsze ostry,
+         bez bloomu i ziarna. Tu dodatkowo poza Pixi — poligon ma mierzyć render,
+         nie własny licznik. */
+      #hud,
+      #banner,
+      #keys {
+        position: absolute;
+        z-index: 2;
+        white-space: pre;
+        pointer-events: none;
+        text-shadow: 0 1px 2px #000;
+      }
+      #hud {
+        left: 12px;
+        top: 12px;
+        padding: 9px 12px;
+        background: rgba(6, 9, 14, 0.72);
+        border: 1px solid rgba(120, 150, 190, 0.22);
+        border-radius: 4px;
+      }
+      #banner {
+        right: 12px;
+        top: 12px;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        color: #9fb4d0;
+      }
+      #keys {
+        left: 12px;
+        bottom: 10px;
+        color: var(--dim);
+      }
+      #err {
+        position: absolute;
+        z-index: 3;
+        left: 12px;
+        top: 12px;
+        right: 12px;
+        padding: 12px;
+        background: #2a0d12;
+        border: 1px solid #7c2b36;
+        border-radius: 4px;
+        color: #ffb4b4;
+        white-space: pre-wrap;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="hud">start…</div>
+    <div id="banner"></div>
+    <div id="keys">WASD/strzałki ruch · J K L = L M H · I = R · Spacja = Brace · P pauza · O krok · B bot · F1 warstwy</div>
+    <div id="err"></div>
+    <script type="module">
+      // Błąd startu MUSI być widoczny na stronie. Pusty czarny kadr i błąd
+      // wyłącznie w konsoli to najdroższy sposób na zmarnowanie sesji.
+      const err = document.getElementById('err');
+      const show = (what, e) => {
+        err.style.display = 'block';
+        err.textContent = `${what}\n\n${e?.stack ?? e}`;
+      };
+      addEventListener('error', (e) => show('błąd', e.error ?? e.message));
+      addEventListener('unhandledrejection', (e) => show('odrzucona obietnica', e.reason));
+      import('./harness.ts').catch((e) => show('import harness.ts', e));
+    </script>
+  </body>
+</html>

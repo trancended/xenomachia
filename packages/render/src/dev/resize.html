@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <title>XENOMACHIA — zmiana rozmiaru potoku</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #05070a; color: #cfd6e4;
+        font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; }
+      /* Kanwa MUSI być widoczna i mieć realny rozmiar — na kanwie 0×0 albo
+         `display:none` przeglądarka pomija rasteryzację i sprawdzenie zmiany
+         rozmiaru nie sprawdzałoby niczego, co dotyczy prawdziwego kadru. */
+      #view { position: absolute; left: 0; top: 0; display: block; }
+      #out { position: absolute; z-index: 2; left: 10px; top: 10px; right: 10px; bottom: 10px;
+        overflow: auto; white-space: pre; pointer-events: none;
+        background: rgba(6,9,14,0.8); padding: 10px; border: 1px solid rgba(120,150,190,0.22); }
+      #err { position: absolute; z-index: 3; inset: 10px; padding: 12px; background: #2a0d12;
+        border: 1px solid #7c2b36; color: #ffb4b4; white-space: pre-wrap; display: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="out">start…</div>
+    <div id="err"></div>
+    <script type="module">
+      // Błąd MUSI wrócić do narzędzia, nie tylko na stronę. Sprawdzenie, które
+      // kończy się cichym zawieszeniem, wygląda w konsoli jak limit czasu —
+      // czyli jak problem narzędzia, a nie jak wyjątek w potoku.
+      const err = document.getElementById('err');
+      const show = (what, e) => {
+        err.style.display = 'block';
+        err.textContent = `${what}\n\n${e?.stack ?? e}`;
+        fetch('/__result', { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ blad: what, szczegoly: String(e?.stack ?? e) }) }).catch(() => {});
+      };
+      addEventListener('error', (e) => show('błąd', e.error ?? e.message));
+      addEventListener('unhandledrejection', (e) => show('odrzucona obietnica', e.reason));
+      import('./resize.ts').catch((e) => show('import resize.ts', e));
+    </script>
+  </body>
+</html>

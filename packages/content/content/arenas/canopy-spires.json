@@ -1,0 +1,39 @@
+{
+  "__doc": [
+    "CANOPY SPIRES — Thelume. gdd.md §9: G 0.4, ρ 1.8, Λ 0.7, T 0.9,",
+    "hazard: brak podłogi na 1/3 z każdej strony + podmuchy. Wektor natywny",
+    "SYRRY (§8 poz. 2).",
+    "",
+    "G 0.4 → skok trwa ~2.3× dłużej niż na Null Chamber (GDD §3.1), więc sufit",
+    "64 u: przy niższym postać z double jumpem uderzałaby w niego co skok",
+    "i cała arena przestałaby być areną powietrzną. Szerokość zostaje 64 u",
+    "(patrz null-chamber.json).",
+    "",
+    "ρ 1.8 to gęsta atmosfera: większy drag poziomy przy tej samej grawitacji.",
+    "Razem z niskim G daje to arenę, na której footsies TZAR-EKHA (native ρ 0.9)",
+    "są wyraźnie gorsze — jego A spada i to ma być widoczne w HUD-zie, dlatego",
+    "wskaźnik A rozbija się per oś (GDD §13, ryzyko 5).",
+    "",
+    "HAZARDY: dwa `gapFloor` po 21.3 u (1/3 z 64 u) z każdej strony — dziury,",
+    "nie ściany, więc `walls` = `ringout` i wypadnięcie bokiem kończy rundę.",
+    "`windGust` to podmuchy z okresem 300 f (5 s), bez obrażeń: przesuwają,",
+    "nie biją."
+  ],
+
+  "id": 1,
+  "name": "Canopy Spires",
+  "planet": "Thelume",
+
+  "env": { "G": 0.4, "rho": 1.8, "lambda": 0.7, "T": 0.9 },
+
+  "width": 64,
+  "ceiling": 64,
+  "walls": "ringout",
+  "hazards": [
+    { "kind": "gapFloor", "x": 0.0, "w": 21.3, "period": 0, "damage": 0 },
+    { "kind": "gapFloor", "x": 42.7, "w": 21.3, "period": 0, "damage": 0 },
+    { "kind": "windGust", "x": 32.0, "w": 64.0, "period": 300, "damage": 0 }
+  ],
+
+  "visual": { "seedSalt": 2718, "palette": "canopy", "parallaxLayers": 6 }
+}

@@ -1,0 +1,561 @@
+{
+  "__doc": [
+    "TZAR-EKH — modliszkowaty apeks z Ruk. Karta 1:1 z gdd.md §8.2.",
+    "Pliki contentu są CZYSTYM JSON-em (bez komentarzy), bo wczytuje je zarówno",
+    "Node (import ... with { type: 'json' }), jak i Vite, a docelowo zapisuje edytor",
+    "frame data. Komentarz autorski żyje w polu __doc — walidator ignoruje klucze",
+    "zaczynające się od podkreślenia.",
+    "",
+    "JEDNOSTKI:",
+    "  * hitboxy, hurtboxy, knockback, pushbox, walk/dash/jumpVel — jednostki świata u",
+    "    (1 u = 1/64 szerokości areny, docs/04-CONTENT.md §3). Nigdy piksele.",
+    "  * bones.len/w0/w1 — centy-jednostki (u × 100), tak jak każe BoneDef w kontrakcie.",
+    "  * kąty poz — Q12, 0..4095 = pełny obrót.",
+    "  * klatki liczone od 0; pierwsza klatka aktywna ma indeks równy `startup`",
+    "    (ta sama konwencja co przykład w 04-CONTENT §3: startup 15 → frames [15, 18]).",
+    "",
+    "onBlock NIE jest przepisane z GDD na ślepo — walidator wymusza",
+    "  onBlock = blockstun + active − recovery − 1,",
+    "więc blockstun każdego pierwszego hitboxa jest wyliczony z liczby OB z GDD §8.2.",
+    "",
+    "Dwa ruchy z GDD mają w tabeli myślniki zamiast frame data:",
+    "  * Blade Guard 214M — 'i3–14 parry' = okno aktywne 3..14 (startup 3, active 12),",
+    "  * Silent Step 214L — 'i8–14 invuln' = okno aktywne 8..14, całość 18 klatek",
+    "    (startup 8, active 7, recovery 3).",
+    "Oba są bezhitboxowe, więc reguła onBlock ich nie dotyczy.",
+    "",
+    "OKNA INVULN (pole 'invuln', kontrakt MV_INVULN_START/END/KIND od 2026-08-13):",
+    "klatki są 1-INDEKSOWANE od startu ruchu, tak jak zapis i1–7 w GDD §8.2 —",
+    "inaczej niż hitboxy, które są 0-indeksowane i liczone od 'startup'. Trzy okna",
+    "z karty: Chitin Snap i1–7, Silent Step i8–14, Blade Guard i3–14 (parry).",
+    "'parry' nie jest osobnym rodzajem maski: to invuln na uderzenia (strike)",
+    "plus zachowanie symulacji (sukces → free 6H).",
+    "",
+    "ENV-SENSITIVE: GDD §8.2 wymienia dokładnie trzy pozycje — 'dash_speed' jest",
+    "statystyką globalną i zostaje w envSensitive postaci, a '5H range' oraz",
+    "'Chitin Snap invuln frames' są PER RUCH i siedzą w polu 'envSensitive'",
+    "tych dwóch ruchów (MV_ENV_SENSITIVE).",
+    "",
+    "KIERUNEK: Impale to 6H, więc ma input.direction = '6' (numpad względem",
+    "facingu), a nie przycisk 'fwd' w buttons — kontrakt dostał 2026-08-13 pole",
+    "MV_DIRECTION i to jest jedyne miejsce na kierunek. Ruchy kucane (2L/2M/2H)",
+    "mają stance 'crouch' i NIE dublują tego kierunkiem '2'.",
+    "",
+    "HURTBOXY DOMYŚLNE (pole 'hurtboxes', kontrakt CH_HURTBOX_OFF/COUNT od 2026-08-24):",
+    "zestaw obowiązujący zawsze, gdy ruch nie ma nadpisań — bezczynność, chód,",
+    "blockstun, hitstun. Wcześniej takiego zestawu nie było i symulacja musiała",
+    "ZGADYWAĆ segment trafienia po skutkach ubocznych fraktury ('segment z karą do",
+    "chodzenia to Nogi'); dwa segmenty z tą samą karą i Rend uszkadza nie tę część",
+    "ciała, w którą poszło trafienie. Tu jest to zapisane wprost.",
+    "",
+    "  * x, y to ŚRODEK pudełka, w, h to PEŁNE wymiary — dokładnie ta sama",
+    "    konwencja co hitboxy i hurtboxOverrides (sim czyta HX_X jako środek:",
+    "    px + facing*HX_X, półwymiar HX_W>>1). Nie lewy górny róg.",
+    "  * x rośnie DO PRZODU (względem facingu), y rośnie W DÓŁ, 0 = podłoga,",
+    "    więc głowa ma najbardziej ujemne y.",
+    "  * proporcje są wzięte z rigu: nogi 0..-1.40 (udo 52 + goleń 58 + miednica 30),",
+    "    tułów -1.40..-2.02 (thorax 62), głowa -2.02..-2.46 (neck 18 + skull 26),",
+    "    odwłok (wing_case/abd_a/abd_b) zwisa DO TYŁU, kosy złożone z przodu.",
+    "  * KOLEJNOŚĆ JEST ZNACZĄCA: sim bierze PIERWSZE pudełko, które zachodzi na",
+    "    hitbox (combat.ts — pętla po HURT kończy się na trafieniu). Rdzeń idzie",
+    "    więc przed kończynami: cios, który dosięga tułowia, uszkadza tułów,",
+    "    a pudełko kosy liczy się tam, gdzie kosa WYSTAJE poza sylwetkę."
+  ],
+
+  "id": 2,
+  "name": "TZAR-EKH",
+  "planet": "Ruk",
+  "material": "chitin",
+
+  "native": { "G": 1.1, "rho": 0.9, "lambda": 0.6, "T": 0.7 },
+  "tolerance": { "G": 0.9, "rho": 1.2, "lambda": 1.4, "T": 1.0 },
+
+  "stats": {
+    "vit": 900,
+    "walk": 3.4,
+    "dash": 6.1,
+    "defense": 1.06,
+    "jumpVel": 14.2,
+    "airOptions": ["doubleJump"],
+    "pushW": 1.05,
+    "pushH": 2.6
+  },
+
+  "segments": [
+    { "id": "r_scythe", "integrity": 90, "onFracture": ["loseWallsplat"] },
+    { "id": "l_scythe", "integrity": 90, "onFracture": ["loseLauncher"] },
+    { "id": "abdomen", "integrity": 90, "onFracture": [] },
+    { "id": "legs", "integrity": 90, "onFracture": ["walkSpeed-20", "backdashNoInvuln"] },
+    { "id": "head", "integrity": 90, "onFracture": ["loseBrace"] }
+  ],
+
+  "envSensitive": ["dashSpeed"],
+
+  "bones": [
+    { "id": "root", "parent": null, "len": 0, "w0": 0, "w1": 0, "segment": null },
+    { "id": "pelvis", "parent": "root", "len": 30, "w0": 34, "w1": 30, "segment": "legs" },
+    { "id": "thorax", "parent": "pelvis", "len": 62, "w0": 40, "w1": 30, "segment": "abdomen" },
+    { "id": "wing_case", "parent": "thorax", "len": 44, "w0": 26, "w1": 10, "segment": "abdomen" },
+    { "id": "abd_a", "parent": "pelvis", "len": 52, "w0": 32, "w1": 24, "segment": "abdomen" },
+    { "id": "abd_b", "parent": "abd_a", "len": 46, "w0": 24, "w1": 9, "segment": "abdomen" },
+    { "id": "neck", "parent": "thorax", "len": 18, "w0": 18, "w1": 16, "segment": "head" },
+    { "id": "skull", "parent": "neck", "len": 26, "w0": 22, "w1": 11, "segment": "head" },
+    { "id": "r_upper", "parent": "thorax", "len": 46, "w0": 20, "w1": 16, "segment": "r_scythe" },
+    { "id": "r_fore", "parent": "r_upper", "len": 40, "w0": 16, "w1": 12, "segment": "r_scythe" },
+    { "id": "r_blade", "parent": "r_fore", "len": 64, "w0": 14, "w1": 3, "segment": "r_scythe" },
+    { "id": "l_upper", "parent": "thorax", "len": 46, "w0": 20, "w1": 16, "segment": "l_scythe" },
+    { "id": "l_fore", "parent": "l_upper", "len": 40, "w0": 16, "w1": 12, "segment": "l_scythe" },
+    { "id": "l_blade", "parent": "l_fore", "len": 64, "w0": 14, "w1": 3, "segment": "l_scythe" },
+    { "id": "r_thigh", "parent": "pelvis", "len": 52, "w0": 18, "w1": 12, "segment": "legs" },
+    { "id": "r_shin", "parent": "r_thigh", "len": 58, "w0": 12, "w1": 5, "segment": "legs" },
+    { "id": "l_thigh", "parent": "pelvis", "len": 52, "w0": 18, "w1": 12, "segment": "legs" },
+    { "id": "l_shin", "parent": "l_thigh", "len": 58, "w0": 12, "w1": 5, "segment": "legs" }
+  ],
+  "hurtboxes": [
+    { "x": 0.06, "y": -2.24, "w": 0.32, "h": 0.46, "segment": "head" },
+    { "x": 0.0, "y": -1.72, "w": 0.52, "h": 0.66, "segment": "abdomen" },
+    { "x": -0.36, "y": -1.3, "w": 0.6, "h": 0.62, "segment": "abdomen" },
+    { "x": 0.0, "y": -0.72, "w": 0.6, "h": 1.44, "segment": "legs" },
+    { "x": 0.34, "y": -1.78, "w": 0.56, "h": 0.42, "segment": "r_scythe" },
+    { "x": 0.3, "y": -1.52, "w": 0.52, "h": 0.4, "segment": "l_scythe" }
+  ],
+
+  "moves": [
+    {
+      "id": "5L",
+      "name": "Jab",
+      "input": { "motion": "none", "buttons": ["L"], "stance": "ground" },
+      "startup": 5, "active": 2, "recovery": 9,
+      "onBlock": 2, "onHit": 5,
+      "damage": 28, "rend": 0,
+      "proration": 0.9,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["normal", "special", "surge"], "onBlock": ["normal", "surge"] },
+      "properties": [],
+      "sourceSegment": "r_scythe",
+      "hitboxes": [
+        { "frames": [5, 6], "x": 0.85, "y": -1.55, "w": 0.95, "h": 0.45,
+          "hitstun": 13, "blockstun": 10,
+          "knockback": { "x": 1.4, "y": 0.0 }, "hitstop": 5, "rend": 0 }
+      ],
+      "poseTrack": "jab"
+    },
+    {
+      "id": "5M",
+      "name": "Slice",
+      "input": { "motion": "none", "buttons": ["M"], "stance": "ground" },
+      "startup": 9, "active": 3, "recovery": 17,
+      "onBlock": -3, "onHit": 1,
+      "damage": 55, "rend": 4,
+      "proration": 0.8,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["special", "surge"], "onBlock": ["surge"] },
+      "properties": [],
+      "sourceSegment": "r_scythe",
+      "hitboxes": [
+        { "frames": [9, 11], "x": 1.05, "y": -1.5, "w": 1.55, "h": 0.5,
+          "hitstun": 16, "blockstun": 12,
+          "knockback": { "x": 2.4, "y": 0.0 }, "hitstop": 6, "rend": 4 }
+      ],
+      "poseTrack": "slice"
+    },
+    {
+      "id": "5H",
+      "name": "Cleave",
+      "input": { "motion": "none", "buttons": ["H"], "stance": "ground" },
+      "startup": 15, "active": 4, "recovery": 26,
+      "onBlock": -9, "onHit": 4,
+      "damage": 88, "rend": 12,
+      "proration": 0.75,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["special", "surge"], "onBlock": ["surge"] },
+      "properties": ["wallsplatOnCounter"],
+      "sourceSegment": "r_scythe",
+      "hitboxes": [
+        { "frames": [15, 18], "x": 1.15, "y": -1.6, "w": 2.35, "h": 0.6,
+          "hitstun": 27, "blockstun": 14,
+          "knockback": { "x": 5.2, "y": -1.0 }, "hitstop": 8, "rend": 12 }
+      ],
+      "hurtboxOverrides": [
+        { "frames": [12, 20],
+          "boxes": [ { "x": 0.9, "y": -1.8, "w": 1.9, "h": 0.8, "segment": "r_scythe" } ] }
+      ],
+      "poseTrack": "cleave",
+      "envSensitive": ["range"]
+    },
+    {
+      "id": "5R",
+      "name": "Scythe Sweep",
+      "input": { "motion": "none", "buttons": ["R"], "stance": "ground" },
+      "startup": 13, "active": 5, "recovery": 24,
+      "onBlock": -7, "onHit": -2,
+      "damage": 40, "rend": 28,
+      "proration": 0.8,
+      "attribute": ["low"],
+      "cancels": { "onHit": ["surge"], "onBlock": ["surge"] },
+      "properties": [],
+      "sourceSegment": "l_scythe",
+      "hitboxes": [
+        { "frames": [13, 17], "x": 1.0, "y": -0.35, "w": 2.1, "h": 0.4,
+          "hitstun": 18, "blockstun": 13,
+          "knockback": { "x": 2.0, "y": 0.0 }, "hitstop": 7, "rend": 28 }
+      ],
+      "hurtboxOverrides": [
+        { "frames": [13, 19],
+          "boxes": [ { "x": 0.8, "y": -0.5, "w": 1.8, "h": 0.5, "segment": "l_scythe" } ] }
+      ],
+      "poseTrack": "sweep"
+    },
+    {
+      "id": "2L",
+      "name": "Low Jab",
+      "input": { "motion": "none", "buttons": ["L"], "stance": "crouch" },
+      "startup": 5, "active": 2, "recovery": 10,
+      "onBlock": 1, "onHit": 4,
+      "damage": 24, "rend": 0,
+      "proration": 0.9,
+      "attribute": ["low"],
+      "cancels": { "onHit": ["normal", "special", "surge"], "onBlock": ["normal", "surge"] },
+      "properties": [],
+      "sourceSegment": "legs",
+      "hitboxes": [
+        { "frames": [5, 6], "x": 0.8, "y": -0.3, "w": 0.9, "h": 0.35,
+          "hitstun": 13, "blockstun": 10,
+          "knockback": { "x": 1.2, "y": 0.0 }, "hitstop": 5, "rend": 0 }
+      ],
+      "poseTrack": "low_jab"
+    },
+    {
+      "id": "2M",
+      "name": "Shin Cut",
+      "input": { "motion": "none", "buttons": ["M"], "stance": "crouch" },
+      "startup": 11, "active": 3, "recovery": 19,
+      "onBlock": -5, "onHit": -1,
+      "damage": 50, "rend": 8,
+      "proration": 0.8,
+      "attribute": ["low"],
+      "cancels": { "onHit": ["special", "surge"], "onBlock": ["surge"] },
+      "properties": [],
+      "sourceSegment": "legs",
+      "hitboxes": [
+        { "frames": [11, 13], "x": 0.95, "y": -0.28, "w": 1.5, "h": 0.36,
+          "hitstun": 16, "blockstun": 12,
+          "knockback": { "x": 1.8, "y": 0.0 }, "hitstop": 6, "rend": 8 }
+      ],
+      "poseTrack": "shin_cut"
+    },
+    {
+      "id": "2H",
+      "name": "Reap",
+      "input": { "motion": "none", "buttons": ["H"], "stance": "crouch" },
+      "startup": 17, "active": 3, "recovery": 30,
+      "onBlock": -14, "onHit": 6,
+      "damage": 80, "rend": 6,
+      "proration": 0.7,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["special", "surge"], "onBlock": ["surge"] },
+      "properties": ["launcher"],
+      "sourceSegment": "l_scythe",
+      "hitboxes": [
+        { "frames": [17, 19], "x": 0.9, "y": -2.1, "w": 1.6, "h": 1.9,
+          "hitstun": 34, "blockstun": 14,
+          "knockback": { "x": 1.2, "y": -7.4 }, "hitstop": 9, "rend": 6 }
+      ],
+      "poseTrack": "reap"
+    },
+    {
+      "id": "6H",
+      "name": "Impale",
+      "input": { "motion": "none", "direction": "6", "buttons": ["H"], "stance": "ground" },
+      "startup": 20, "active": 2, "recovery": 28,
+      "onBlock": -6, "onHit": -1,
+      "damage": 95, "rend": 34,
+      "proration": 0.75,
+      "attribute": ["high", "pierceBrace"],
+      "cancels": { "onHit": ["surge"], "onBlock": ["surge"] },
+      "properties": [],
+      "sourceSegment": "r_scythe",
+      "hitboxes": [
+        { "frames": [20, 21], "x": 1.3, "y": -1.35, "w": 2.6, "h": 0.32,
+          "hitstun": 26, "blockstun": 21,
+          "knockback": { "x": 3.4, "y": 0.0 }, "hitstop": 10, "rend": 34 }
+      ],
+      "hurtboxOverrides": [
+        { "frames": [16, 24],
+          "boxes": [ { "x": 1.1, "y": -1.5, "w": 2.2, "h": 0.6, "segment": "r_scythe" } ] }
+      ],
+      "poseTrack": "impale"
+    },
+    {
+      "id": "236M",
+      "name": "Mantis Lunge",
+      "input": { "motion": "236", "buttons": ["M"], "stance": "ground" },
+      "startup": 16, "active": 3, "recovery": 20,
+      "onBlock": 1, "onHit": 6,
+      "damage": 70, "rend": 10,
+      "proration": 0.8,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["surge"], "onBlock": ["surge"] },
+      "properties": ["advance"],
+      "sourceSegment": "r_scythe",
+      "hitboxes": [
+        { "frames": [16, 18], "x": 1.25, "y": -1.45, "w": 1.9, "h": 0.55,
+          "hitstun": 24, "blockstun": 19,
+          "knockback": { "x": 3.0, "y": 0.0 }, "hitstop": 8, "rend": 10 }
+      ],
+      "poseTrack": "lunge"
+    },
+    {
+      "id": "214M",
+      "name": "Blade Guard",
+      "input": { "motion": "214", "buttons": ["M"], "stance": "ground" },
+      "startup": 3, "active": 12, "recovery": 22,
+      "onBlock": 0, "onHit": 0,
+      "damage": 0, "rend": 0,
+      "proration": 1.0,
+      "attribute": [],
+      "cancels": {},
+      "properties": ["invuln"],
+      "sourceSegment": "l_scythe",
+      "hitboxes": [],
+      "poseTrack": "blade_guard",
+      "invuln": { "frames": [3, 14], "kind": ["strike"] }
+    },
+    {
+      "id": "623H",
+      "name": "Chitin Snap",
+      "input": { "motion": "623", "buttons": ["H"], "stance": "ground" },
+      "startup": 6, "active": 6, "recovery": 34,
+      "onBlock": -22, "onHit": 1,
+      "damage": 90, "rend": 0,
+      "proration": 0.75,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["surge"] },
+      "properties": ["invuln", "launcher"],
+      "sourceSegment": "r_scythe",
+      "hitboxes": [
+        { "frames": [6, 11], "x": 0.7, "y": -2.4, "w": 1.3, "h": 2.2,
+          "hitstun": 30, "blockstun": 7,
+          "knockback": { "x": 1.0, "y": -8.6 }, "hitstop": 9, "rend": 0 }
+      ],
+      "poseTrack": "chitin_snap",
+      "invuln": { "frames": [1, 7], "kind": ["strike", "throw"] },
+      "envSensitive": ["invulnFrames"]
+    },
+    {
+      "id": "214L",
+      "name": "Silent Step",
+      "input": { "motion": "214", "buttons": ["L"], "stance": "ground" },
+      "startup": 8, "active": 7, "recovery": 3,
+      "onBlock": 0, "onHit": 0,
+      "damage": 0, "rend": 0,
+      "proration": 1.0,
+      "attribute": [],
+      "cancels": {},
+      "properties": ["invuln", "advance"],
+      "sourceSegment": "legs",
+      "hitboxes": [],
+      "poseTrack": "silent_step",
+      "invuln": { "frames": [8, 14], "kind": ["full"] }
+    },
+    {
+      "id": "236236LM",
+      "name": "Thousand Cuts",
+      "input": { "motion": "236236", "buttons": ["L", "M"], "stance": "ground" },
+      "startup": 8, "active": 18, "recovery": 47,
+      "onBlock": -18, "onHit": -12,
+      "damage": 210, "rend": 60,
+      "proration": 0.75,
+      "attribute": ["high"],
+      "cancels": {},
+      "properties": [],
+      "sourceSegment": "r_scythe",
+      "surgeCost": 100,
+      "hitboxes": [
+        { "frames": [8, 9], "x": 1.0, "y": -1.5, "w": 1.8, "h": 0.5,
+          "hitstun": 18, "blockstun": 12,
+          "knockback": { "x": 0.4, "y": 0.0 }, "hitstop": 4, "rend": 12 },
+        { "frames": [12, 13], "x": 1.0, "y": -1.1, "w": 1.8, "h": 0.5,
+          "hitstun": 18, "blockstun": 12,
+          "knockback": { "x": 0.4, "y": 0.0 }, "hitstop": 4, "rend": 12 },
+        { "frames": [16, 17], "x": 1.0, "y": -1.9, "w": 1.8, "h": 0.5,
+          "hitstun": 18, "blockstun": 12,
+          "knockback": { "x": 0.4, "y": 0.0 }, "hitstop": 4, "rend": 12 },
+        { "frames": [20, 21], "x": 1.0, "y": -1.3, "w": 1.8, "h": 0.5,
+          "hitstun": 18, "blockstun": 12,
+          "knockback": { "x": 0.4, "y": 0.0 }, "hitstop": 4, "rend": 12 },
+        { "frames": [24, 25], "x": 1.2, "y": -1.6, "w": 2.4, "h": 0.7,
+          "hitstun": 30, "blockstun": 12,
+          "knockback": { "x": 6.4, "y": -2.0 }, "hitstop": 14, "rend": 12 }
+      ],
+      "poseTrack": "thousand_cuts"
+    },
+    {
+      "id": "236236HR",
+      "name": "Apex Predator",
+      "input": { "motion": "236236", "buttons": ["H", "R"], "stance": "ground" },
+      "startup": 12, "active": 0, "recovery": 30,
+      "onBlock": 0, "onHit": 0,
+      "damage": 0, "rend": 0,
+      "proration": 1.0,
+      "attribute": [],
+      "cancels": {},
+      "properties": ["install"],
+      "sourceSegment": "abdomen",
+      "surgeCost": 300,
+      "hitboxes": [],
+      "poseTrack": "apex_predator"
+    },
+    {
+      "id": "214214R",
+      "name": "Sever: Molt",
+      "input": { "motion": "214214", "buttons": ["R"], "stance": "ground" },
+      "startup": 5, "active": 0, "recovery": 40,
+      "onBlock": 0, "onHit": 0,
+      "damage": 0, "rend": 0,
+      "proration": 1.0,
+      "attribute": [],
+      "cancels": {},
+      "properties": [],
+      "sourceSegment": "abdomen",
+      "requiresFracture": true,
+      "hitboxes": [],
+      "poseTrack": "molt"
+    }
+  ],
+
+  "poses": {
+    "jab": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210 } },
+        { "f": 5, "angles": { "thorax": 20, "r_upper": 120, "r_fore": 3900, "r_blade": 60 }, "ease": "snap" },
+        { "f": 8, "angles": { "thorax": 26, "r_upper": 180, "r_fore": 3820, "r_blade": 110 } },
+        { "f": 15, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210 } }
+      ]
+    },
+    "slice": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210, "pelvis": 0 } },
+        { "f": 6, "angles": { "thorax": 70, "r_upper": 380, "r_fore": 3480, "r_blade": 320 } },
+        { "f": 9, "angles": { "thorax": 15, "r_upper": 90, "r_fore": 3960, "r_blade": 40 }, "ease": "snap" },
+        { "f": 14, "angles": { "thorax": 24, "r_upper": 150, "r_fore": 3880, "r_blade": 90 } },
+        { "f": 28, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210, "pelvis": 0 } }
+      ]
+    },
+    "cleave": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210 } },
+        { "f": 10, "angles": { "thorax": 96, "r_upper": 620, "r_fore": 3300, "r_blade": 520, "skull": 60 } },
+        { "f": 15, "angles": { "thorax": 10, "r_upper": 120, "r_fore": 3990, "r_blade": 60 }, "ease": "snap" },
+        { "f": 22, "angles": { "thorax": 18, "r_upper": 160, "r_fore": 3900, "r_blade": 120 } },
+        { "f": 44, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210 } }
+      ]
+    },
+    "sweep": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "l_upper": 3800, "l_fore": 400, "l_blade": 3900, "pelvis": 0 } },
+        { "f": 9, "angles": { "thorax": 80, "l_upper": 3600, "l_fore": 560, "l_blade": 3700, "pelvis": 60 } },
+        { "f": 13, "angles": { "thorax": 120, "l_upper": 3200, "l_fore": 120, "l_blade": 3400, "pelvis": 120 }, "ease": "snap" },
+        { "f": 20, "angles": { "thorax": 90, "l_upper": 3500, "l_fore": 300, "l_blade": 3600, "pelvis": 70 } },
+        { "f": 41, "angles": { "thorax": 40, "l_upper": 3800, "l_fore": 400, "l_blade": 3900, "pelvis": 0 } }
+      ]
+    },
+    "low_jab": {
+      "keys": [
+        { "f": 0, "angles": { "pelvis": 200, "thorax": 120, "r_upper": 3700, "r_fore": 300 } },
+        { "f": 5, "angles": { "pelvis": 210, "thorax": 130, "r_upper": 3560, "r_fore": 140 }, "ease": "snap" },
+        { "f": 9, "angles": { "pelvis": 205, "thorax": 126, "r_upper": 3640, "r_fore": 220 } },
+        { "f": 16, "angles": { "pelvis": 200, "thorax": 120, "r_upper": 3700, "r_fore": 300 } }
+      ]
+    },
+    "shin_cut": {
+      "keys": [
+        { "f": 0, "angles": { "pelvis": 200, "thorax": 120, "l_upper": 3700, "l_fore": 300, "l_blade": 3800 } },
+        { "f": 7, "angles": { "pelvis": 230, "thorax": 150, "l_upper": 3800, "l_fore": 420, "l_blade": 3700 } },
+        { "f": 11, "angles": { "pelvis": 240, "thorax": 160, "l_upper": 3500, "l_fore": 120, "l_blade": 3950 }, "ease": "snap" },
+        { "f": 18, "angles": { "pelvis": 215, "thorax": 135, "l_upper": 3620, "l_fore": 240, "l_blade": 3860 } },
+        { "f": 32, "angles": { "pelvis": 200, "thorax": 120, "l_upper": 3700, "l_fore": 300, "l_blade": 3800 } }
+      ]
+    },
+    "reap": {
+      "keys": [
+        { "f": 0, "angles": { "pelvis": 200, "thorax": 120, "l_upper": 3700, "l_fore": 300, "l_blade": 3800 } },
+        { "f": 11, "angles": { "pelvis": 250, "thorax": 60, "l_upper": 3400, "l_fore": 520, "l_blade": 3600 } },
+        { "f": 17, "angles": { "pelvis": 90, "thorax": 3990, "l_upper": 700, "l_fore": 80, "l_blade": 400 }, "ease": "snap" },
+        { "f": 26, "angles": { "pelvis": 140, "thorax": 40, "l_upper": 500, "l_fore": 200, "l_blade": 260 } },
+        { "f": 49, "angles": { "pelvis": 200, "thorax": 120, "l_upper": 3700, "l_fore": 300, "l_blade": 3800 } }
+      ]
+    },
+    "impale": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210 } },
+        { "f": 13, "angles": { "thorax": 3960, "r_upper": 220, "r_fore": 3400, "r_blade": 300, "skull": 4020 } },
+        { "f": 20, "angles": { "thorax": 60, "r_upper": 20, "r_fore": 4080, "r_blade": 10 }, "ease": "snap" },
+        { "f": 30, "angles": { "thorax": 50, "r_upper": 120, "r_fore": 3900, "r_blade": 90 } },
+        { "f": 49, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210 } }
+      ]
+    },
+    "lunge": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210, "r_thigh": 0, "l_thigh": 0 } },
+        { "f": 10, "angles": { "thorax": 120, "r_upper": 520, "r_fore": 3300, "r_blade": 460, "r_thigh": 260, "l_thigh": 3900 } },
+        { "f": 16, "angles": { "thorax": 20, "r_upper": 60, "r_fore": 4020, "r_blade": 30, "r_thigh": 3800, "l_thigh": 300 }, "ease": "snap" },
+        { "f": 24, "angles": { "thorax": 34, "r_upper": 180, "r_fore": 3860, "r_blade": 140, "r_thigh": 60, "l_thigh": 60 } },
+        { "f": 38, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210, "r_thigh": 0, "l_thigh": 0 } }
+      ]
+    },
+    "blade_guard": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "r_upper": 300, "l_upper": 3800, "r_blade": 210, "l_blade": 3900 } },
+        { "f": 3, "angles": { "thorax": 20, "r_upper": 700, "l_upper": 3400, "r_blade": 1024, "l_blade": 3072 }, "ease": "snap" },
+        { "f": 14, "angles": { "thorax": 24, "r_upper": 680, "l_upper": 3420, "r_blade": 1000, "l_blade": 3100 } },
+        { "f": 36, "angles": { "thorax": 40, "r_upper": 300, "l_upper": 3800, "r_blade": 210, "l_blade": 3900 } }
+      ]
+    },
+    "chitin_snap": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210, "r_thigh": 0 } },
+        { "f": 6, "angles": { "thorax": 3900, "r_upper": 900, "r_fore": 3100, "r_blade": 820, "r_thigh": 3700 }, "ease": "snap" },
+        { "f": 12, "angles": { "thorax": 3800, "r_upper": 1100, "r_fore": 3000, "r_blade": 1000, "r_thigh": 3600 } },
+        { "f": 28, "angles": { "thorax": 90, "r_upper": 400, "r_fore": 3500, "r_blade": 300, "r_thigh": 200 } },
+        { "f": 45, "angles": { "thorax": 40, "r_upper": 300, "r_fore": 3600, "r_blade": 210, "r_thigh": 0 } }
+      ]
+    },
+    "silent_step": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "pelvis": 0, "r_thigh": 0, "l_thigh": 0, "abd_a": 0 } },
+        { "f": 8, "angles": { "thorax": 160, "pelvis": 180, "r_thigh": 300, "l_thigh": 3800, "abd_a": 120 }, "ease": "snap" },
+        { "f": 14, "angles": { "thorax": 120, "pelvis": 140, "r_thigh": 200, "l_thigh": 3900, "abd_a": 90 } },
+        { "f": 17, "angles": { "thorax": 40, "pelvis": 0, "r_thigh": 0, "l_thigh": 0, "abd_a": 0 } }
+      ]
+    },
+    "thousand_cuts": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "r_upper": 300, "l_upper": 3800, "r_blade": 210, "l_blade": 3900 } },
+        { "f": 8, "angles": { "thorax": 10, "r_upper": 80, "l_upper": 4020, "r_blade": 40, "l_blade": 4060 }, "ease": "snap" },
+        { "f": 12, "angles": { "thorax": 14, "r_upper": 620, "l_upper": 3500, "r_blade": 520, "l_blade": 3600 }, "ease": "snap" },
+        { "f": 16, "angles": { "thorax": 10, "r_upper": 90, "l_upper": 4000, "r_blade": 50, "l_blade": 4040 }, "ease": "snap" },
+        { "f": 20, "angles": { "thorax": 14, "r_upper": 640, "l_upper": 3480, "r_blade": 540, "l_blade": 3580 }, "ease": "snap" },
+        { "f": 24, "angles": { "thorax": 3980, "r_upper": 40, "l_upper": 4060, "r_blade": 20, "l_blade": 4080 }, "ease": "snap" },
+        { "f": 34, "angles": { "thorax": 60, "r_upper": 400, "l_upper": 3700, "r_blade": 300, "l_blade": 3800 } },
+        { "f": 72, "angles": { "thorax": 40, "r_upper": 300, "l_upper": 3800, "r_blade": 210, "l_blade": 3900 } }
+      ]
+    },
+    "apex_predator": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "r_upper": 300, "l_upper": 3800, "skull": 0, "wing_case": 0 } },
+        { "f": 12, "angles": { "thorax": 3880, "r_upper": 820, "l_upper": 3280, "skull": 3960, "wing_case": 600 }, "ease": "snap" },
+        { "f": 26, "angles": { "thorax": 3920, "r_upper": 760, "l_upper": 3340, "skull": 3980, "wing_case": 520 } },
+        { "f": 41, "angles": { "thorax": 40, "r_upper": 300, "l_upper": 3800, "skull": 0, "wing_case": 0 } }
+      ]
+    },
+    "molt": {
+      "keys": [
+        { "f": 0, "angles": { "thorax": 40, "abd_a": 0, "abd_b": 0, "wing_case": 0 } },
+        { "f": 5, "angles": { "thorax": 200, "abd_a": 320, "abd_b": 420, "wing_case": 700 }, "ease": "snap" },
+        { "f": 20, "angles": { "thorax": 140, "abd_a": 200, "abd_b": 260, "wing_case": 400 } },
+        { "f": 44, "angles": { "thorax": 40, "abd_a": 0, "abd_b": 0, "wing_case": 0 } }
+      ]
+    }
+  }
+}

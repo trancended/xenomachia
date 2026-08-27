@@ -1,0 +1,42 @@
+{
+  "__doc": [
+    "SLAG FOUNDRY — Khaal-9. gdd.md §9: G 2.4, ρ 1.1, Λ 0.5, T 1.6,",
+    "hazard: wyrzuty magmy + ring-out w dół. Wektor jest identyczny z natywnym",
+    "wektorem VOR'KALA (§8 poz. 1) — to jest jego arena domowa i jedyne miejsce,",
+    "gdzie ma Δ = 0. UWAGA: Δ = 0 daje A = 1.15, a NIE 1.00 — wzór §5.2 to",
+    "clamp(1.15 − 0.15·Δ, 0.80, 1.15), więc arena domowa jest maksimum skali,",
+    "a nie jej środkiem. A = 1.00 jest twarde tylko na Null Chamber (§5.3),",
+    "i to z zasady, nie z wyliczenia.",
+    "",
+    "G 2.4 to najcięższa grawitacja w rosterze: skok trwa ~0.65× czasu z Null",
+    "Chamber, więc sufit 28 u zamiast 40 — wyższy byłby martwą przestrzenią,",
+    "do której nikt nie doleci. Szerokość zostaje 64 u (patrz null-chamber.json).",
+    "",
+    "Λ 0.5 obniża generację SURGE (GDD §4.4: ×(0.85 + 0.30·Λ) = ×1.00 zamiast",
+    "×1.15 na Null Chamber) — mecz na tej arenie jest z założenia uboższy",
+    "w supery, a to jest zamierzone, nie przeoczenie balansu.",
+    "",
+    "HAZARDY: `magmaBurst` to trzy dysze w podłodze (x w jednostkach świata,",
+    "period w klatkach: 180 f = 3 s), `ringoutDown` opisuje przepaść w środku",
+    "areny. Ściany boczne są twarde — ring-out jest tylko w dół, więc `walls`",
+    "zostaje `hard`, a wypchnięcie w przepaść obsługuje hazard, nie ściana."
+  ],
+
+  "id": 0,
+  "name": "Slag Foundry",
+  "planet": "Khaal-9",
+
+  "env": { "G": 2.4, "rho": 1.1, "lambda": 0.5, "T": 1.6 },
+
+  "width": 64,
+  "ceiling": 28,
+  "walls": "hard",
+  "hazards": [
+    { "kind": "magmaBurst", "x": 14.0, "w": 4.0, "period": 180, "damage": 45 },
+    { "kind": "magmaBurst", "x": 32.0, "w": 4.0, "period": 240, "damage": 45 },
+    { "kind": "magmaBurst", "x": 50.0, "w": 4.0, "period": 180, "damage": 45 },
+    { "kind": "ringoutDown", "x": 26.0, "w": 12.0, "period": 0, "damage": 0 }
+  ],
+
+  "visual": { "seedSalt": 4021, "palette": "magma", "parallaxLayers": 4 }
+}

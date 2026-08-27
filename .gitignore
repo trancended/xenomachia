@@ -1,0 +1,8 @@
+node_modules/
+dist/
+_build/
+deps/
+.DS_Store
+*.log
+tools/headless/failures/
+apps/vault/priv/replays/

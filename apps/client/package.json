@@ -1,0 +1,14 @@
+{
+  "name": "@xeno/client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@xeno/proto": "*",
+    "@xeno/sim": "*",
+    "@xeno/render": "*",
+    "@xeno/netcode": "*",
+    "@xeno/content": "*",
+    "@xeno/ui": "*"
+  }
+}

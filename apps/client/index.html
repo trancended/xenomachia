@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>XENOMACHIA</title>
+    <style>
+      /* Warstwy: [canvas] scena → [ui] HUD. HUD jest OSOBNYM elementem DOM,
+         nie warstwą w canvasie — docs/05-RENDER.md §2 punkt [8]: HUD nigdy
+         nie przechodzi przez post-processing. */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #06070a;
+        color: #d8dde6;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        overflow: hidden;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+      }
+      #scene {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #ui {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      /* Elementy interaktywne UI włączają sobie wskaźnik same. */
+      #ui :is(button, input, select, label, [data-pointer]) {
+        pointer-events: auto;
+      }
+      #boot {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        color: #66707f;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <canvas id="scene"></canvas>
+      <div id="ui"></div>
+      <div id="boot">ŁADOWANIE CONTENTU…</div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

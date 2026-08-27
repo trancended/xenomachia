@@ -1,0 +1,516 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  "material": "crystal",
+  "odczepBuforaTla": true,
+  "krokow": 11,
+  "awarie": 0,
+  "ok": true,
+  "kroki": [
+    {
+      "krok": "przed pierwszym draw (1280x720 → 900x520)",
+      "ok": true,
+      "poDraw": false,
+      "css": [
+        900,
+        520
+      ],
+      "wewnetrzny": [
+        900,
+        520
+      ],
+      "oczekiwanyWewnetrzny": [
+        900,
+        520
+      ],
+      "renderScale": 1,
+      "post": {
+        "internal": [
+          900,
+          520
+        ],
+        "bloom": [
+          225,
+          130
+        ],
+        "texel": [
+          0.0011111111380159855,
+          0.001923076924867928
+        ],
+        "screen": [
+          900,
+          520
+        ]
+      },
+      "buforTla": [
+        450,
+        260
+      ],
+      "buforTlaZgodny": true,
+      "bledyGl": [],
+      "wyjatek": null,
+      "niezlapane": []
+    },
+    {
+      "krok": "rozmiar JUŻ OBOWIĄZUJĄCY (900x520 → 900x520)",
+      "ok": true,
+      "poDraw": true,
+      "css": [
+        900,
+        520
+      ],
+      "wewnetrzny": [
+        900,
+        520
+      ],
+      "oczekiwanyWewnetrzny": [
+        900,
+        520
+      ],
+      "renderScale": 1,
+      "post": {
+        "internal": [
+          900,
+          520
+        ],
+        "bloom": [
+          225,
+          130
+        ],
+        "texel": [
+          0.0011111111380159855,
+          0.001923076924867928
+        ],
+        "screen": [
+          900,
+          520
+        ]
+      },
+      "buforTla": [
+        450,
+        260
+      ],
+      "buforTlaZgodny": true,
+      "bledyGl": [],
+      "wyjatek": null,
+      "niezlapane": []
+    },
+    {
+      "krok": "mniejszy (900x520 → 640x360)",
+      "ok": true,
+      "poDraw": true,
+      "css": [
+        640,
+        360
+      ],
+      "wewnetrzny": [
+        640,
+        360
+      ],
+      "oczekiwanyWewnetrzny": [
+        640,
+        360
+      ],
+      "renderScale": 1,
+      "post": {
+        "internal": [
+          640,
+          360
+        ],
+        "bloom": [
+          160,
+          90
+        ],
+        "texel": [
+          0.0015625000232830644,
+          0.0027777778450399637
+        ],
+        "screen": [
+          640,
+          360
+        ]
+      },
+      "buforTla": [
+        320,
+        180
+      ],
+      "buforTlaZgodny": true,
+      "bledyGl": [],
+      "wyjatek": null,
+      "niezlapane": []
+    },
+    {
+      "krok": "większy (640x360 → 1600x900)",
+      "ok": true,
+      "poDraw": true,
+      "css": [
+        1600,
+        900
+      ],
+      "wewnetrzny": [
+        1600,
+        900
+      ],
+      "oczekiwanyWewnetrzny": [
+        1600,
+        900
+      ],
+      "renderScale": 1,
+      "post": {
+        "internal": [
+          1600,
+          900
+        ],
+        "bloom": [
+          400,
+          225
+        ],
+        "texel": [
+          0.0006249999860301614,
+          0.0011111111380159855
+        ],
+        "screen": [
+          1600,
+          900
+        ]
+      },
+      "buforTla": [
+        800,
+        450
+      ],
+      "buforTlaZgodny": true,
+      "bledyGl": [],
+      "wyjatek": null,
+      "niezlapane": []
+    },
+    {
+      "krok": "większy od startowego (1600x900 → 1920x1080)",
+      "ok": true,
+      "poDraw": true,
+      "css": [
+        1920,
+        1080
+      ],
+      "wewnetrzny": [
+        1920,
+        1080
+      ],
+      "oczekiwanyWewnetrzny": [
+        1920,
+        1080
+      ],
+      "renderScale": 1,
+      "post": {
+        "internal": [
+          1920,
+          1080
+        ],
+        "bloom": [
+          480,
+          270
+        ],
+        "texel": [
+          0.0005208333604969084,
+          0.0009259259095415473
+        ],
+        "screen": [
+          1920,
+          1080
+        ]
+      },
+      "buforTla": [
+        960,
+        540
+      ],
+      "buforTlaZgodny": true,
+      "bledyGl": [],
+      "wyjatek": null,
+      "niezlapane": []
+    },
+    {
+      "krok": "powrót (1920x1080 → 1280x720)",
+      "ok": true,
+      "poDraw": true,
+      "css": [
+        1280,
+        720
+      ],
+      "wewnetrzny": [
+        1280,
+        720
+      ],
+      "oczekiwanyWewnetrzny": [
+        1280,
+        720
+      ],
+      "renderScale": 1,
+      "post": {
+        "internal": [
+          1280,
+          720
+        ],
+        "bloom": [
+          320,
+          180
+        ],
+        "texel": [
+          0.0007812500116415322,
+          0.0013888889225199819
+        ],
+        "screen": [
+          1280,
+          720
+        ]
+      },
+      "buforTla": [
+        640,
+        360
+      ],
+      "buforTlaZgodny": true,
+      "bledyGl": [],
+      "wyjatek": null,
+      "niezlapane": []
+    },
+    {
+      "krok": "renderScale 1.0 → 0.5",
+      "ok": true,
+      "poDraw": true,
+      "css": [
+        1280,
+        720
+      ],
+      "wewnetrzny": [
+        640,
+        360
+      ],
+      "oczekiwanyWewnetrzny": [
+        640,
+        360
+      ],
+      "renderScale": 0.5,
+      "post": {
+        "internal": [
+          640,
+          360
+        ],
+        "bloom": [
+          160,
+          90
+        ],
+        "texel": [
+          0.0015625000232830644,
+          0.0027777778450399637
+        ],
+        "screen": [
+          1280,
+          720
+        ]
+      },
+      "buforTla": [
+        320,
+        180
+      ],
+      "buforTlaZgodny": true,
+      "bledyGl": [],
+      "wyjatek": null,
+      "niezlapane": []
+    },
+    {
+      "krok": "renderScale 0.5 → 0.75",
+      "ok": true,
+      "poDraw": true,
+      "css": [
+        1280,
+        720
+      ],
+      "wewnetrzny": [
+        960,
+        540
+      ],
+      "oczekiwanyWewnetrzny": [
+        960,
+        540
+      ],
+      "renderScale": 0.75,
+      "post": {
+        "internal": [
+          960,
+          540
+        ],
+        "bloom": [
+          240,
+          135
+        ],
+        "texel": [
+          0.0010416667209938169,
+          0.0018518518190830946
+        ],
+        "screen": [
+          1280,
+          720
+        ]
+      },
+      "buforTla": [
+        480,
+        270
+      ],
+      "buforTlaZgodny": true,
+      "bledyGl": [],
+      "wyjatek": null,
+      "niezlapane": []
+    },
+    {
+      "krok": "resize + renderScale w jednej klatce",
+      "ok": true,
+      "poDraw": true,
+      "css": [
+        1100,
+        700
+      ],
+      "wewnetrzny": [
+        1100,
+        700
+      ],
+      "oczekiwanyWewnetrzny": [
+        1100,
+        700
+      ],
+      "renderScale": 1,
+      "post": {
+        "internal": [
+          1100,
+          700
+        ],
+        "bloom": [
+          275,
+          175
+        ],
+        "texel": [
+          0.0009090909152291715,
+          0.0014285714132711291
+        ],
+        "screen": [
+          1100,
+          700
+        ]
+      },
+      "buforTla": [
+        550,
+        350
+      ],
+      "buforTlaZgodny": true,
+      "bledyGl": [],
+      "wyjatek": null,
+      "niezlapane": []
+    },
+    {
+      "krok": "nietypowy stosunek boków (1100x700 → 300x900)",
+      "ok": true,
+      "poDraw": true,
+      "css": [
+        300,
+        900
+      ],
+      "wewnetrzny": [
+        300,
+        900
+      ],
+      "oczekiwanyWewnetrzny": [
+        300,
+        900
+      ],
+      "renderScale": 1,
+      "post": {
+        "internal": [
+          300,
+          900
+        ],
+        "bloom": [
+          75,
+          225
+        ],
+        "texel": [
+          0.0033333334140479565,
+          0.0011111111380159855
+        ],
+        "screen": [
+          300,
+          900
+        ]
+      },
+      "buforTla": [
+        150,
+        450
+      ],
+      "buforTlaZgodny": true,
+      "bledyGl": [],
+      "wyjatek": null,
+      "niezlapane": []
+    },
+    {
+      "krok": "skrajnie wąski (300x900 → 64x1080)",
+      "ok": true,
+      "poDraw": true,
+      "css": [
+        64,
+        1080
+      ],
+      "wewnetrzny": [
+        64,
+        1080
+      ],
+      "oczekiwanyWewnetrzny": [
+        64,
+        1080
+      ],
+      "renderScale": 1,
+      "post": {
+        "internal": [
+          64,
+          1080
+        ],
+        "bloom": [
+          16,
+          270
+        ],
+        "texel": [
+          0.015625,
+          0.0009259259095415473
+        ],
+        "screen": [
+          64,
+          1080
+        ]
+      },
+      "buforTla": [
+        32,
+        540
+      ],
+      "buforTlaZgodny": true,
+      "bledyGl": [],
+      "wyjatek": null,
+      "niezlapane": []
+    }
+  ],
+  "przeciaganieRamki": {
+    "opis": "90 kolejnych resize() z rysowaniem, bez ani jednej przerwy",
+    "ok": true,
+    "czasMs": 1502,
+    "bledyGl": [],
+    "wyjatek": null,
+    "niezlapane": []
+  },
+  "poWszystkim": {
+    "css": [
+      1280,
+      720
+    ],
+    "wewnetrzny": [
+      1280,
+      720
+    ],
+    "renderMedianMs": 0.2,
+    "probek": 120,
+    "rysujeNadal": true
+  },
+  "niezlapaneRazem": []
+}

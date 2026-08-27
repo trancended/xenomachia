@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@xeno/proto": ["packages/proto/src/index.ts"],
+      "@xeno/sim": ["packages/sim/src/index.ts"],
+      "@xeno/render": ["packages/render/src/index.ts"],
+      "@xeno/netcode": ["packages/netcode/src/index.ts"],
+      "@xeno/content": ["packages/content/src/index.ts"],
+      "@xeno/ui": ["packages/ui/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src/**/*.ts", "packages/*/test/**/*.ts", "apps/client/src/**/*.ts", "tools/**/*.ts"]
+}

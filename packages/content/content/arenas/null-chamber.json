@@ -1,0 +1,32 @@
+{
+  "__doc": [
+    "NULL CHAMBER — arena turniejowa ze Skarbca. gdd.md §9 (ostatni wiersz) i §5.3.",
+    "",
+    "E = (1, 1, 1, 1) NIE wystarczy do zagwarantowania A = 1.00: wektor natywny",
+    "postaci prawie nigdy nie jest jedynkowy, więc z = (E − N)/tol byłoby ≠ 0",
+    "i każda postać dostałaby własne A. Dlatego jest tu `forceAdaptOne`: GDD §5.3",
+    "mówi o TWARDYM A = 1.00 dla wszystkich, a nie o neutralnym środowisku.",
+    "",
+    "Szerokość 64 u jest kanoniczna, bo 04-CONTENT §3 definiuje 1 u = 1/64",
+    "szerokości areny — arena o innej szerokości zmieniałaby znaczenie jednostki",
+    "wszystkich hitboxów. Różnicujemy więc sufit i hazardy, nigdy szerokość.",
+    "",
+    "Sufit 40 u przy G = 1.0 mieści skok TZAR-EKHA (jumpVel 14.2) z zapasem na",
+    "double jump; niższy sufit zmieniałby matematykę anti-airów, a ta arena ma",
+    "być referencją, nie zmienną."
+  ],
+
+  "id": 7,
+  "name": "Null Chamber",
+  "planet": "Skarbiec",
+
+  "env": { "G": 1.0, "rho": 1.0, "lambda": 1.0, "T": 1.0 },
+  "forceAdaptOne": true,
+
+  "width": 64,
+  "ceiling": 40,
+  "walls": "hard",
+  "hazards": [],
+
+  "visual": { "seedSalt": 1337, "palette": "null", "parallaxLayers": 0 }
+}

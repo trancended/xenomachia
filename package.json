@@ -1,0 +1,31 @@
+{
+  "name": "xenomachia",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "XENOMACHIA — 2D plane fighter, rollback netcode, renderowanie proceduralne",
+  "workspaces": [
+    "packages/*",
+    "apps/client",
+    "tools/headless"
+  ],
+  "scripts": {
+    "dev": "vite --config apps/client/vite.config.ts --port 5175",
+    "build": "vite build --config apps/client/vite.config.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test --experimental-strip-types \"packages/*/test/**/*.test.ts\"",
+    "test:sim": "node --test --experimental-strip-types \"packages/sim/test/**/*.test.ts\"",
+    "fuzz": "node --experimental-strip-types tools/headless/src/fuzz.ts",
+    "e2e": "node tools/e2e/src/full-match.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0",
+    "@types/node": "^22.10.0",
+    "svelte": "^5.15.0",
+    "@sveltejs/vite-plugin-svelte": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

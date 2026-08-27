@@ -1,0 +1,10 @@
+node_modules
+**/node_modules
+apps/client/dist
+apps/vault/_build
+apps/vault/deps
+apps/vault/priv/replays
+tools/headless/failures
+docs/shots
+.git
+*.log

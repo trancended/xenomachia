@@ -1,0 +1,600 @@
+{
+  "__doc": [
+    "VOR'KAL — grappler/heavy z Khaal-9 (gdd.md §8, pozycja 1; wektor natywny",
+    "2.4 / 1.1 / 0.5 / 1.6). GDD NIE ma dla niego pełnej tabeli frame data — jest",
+    "tylko archetyp, zasób własny (Mass = stacki armoru) i jedno zdanie z §5.2:",
+    "'A modyfikuje armor_hits, ground_pound_radius, walk_speed. Na Thelume (G 0.4)",
+    "→ A = 0.81 → traci armor na command grabie, jego jedyny mixup'.",
+    "Poniższa karta jest zaprojektowana pod te trzy fakty. Uzasadnienia:",
+    "",
+    "1. TOLERANCJA. σ = (0.55, 0.8, 1.0, 0.6) nie jest wzięta z sufitu — jest",
+    "   ODWRÓCONA z liczby, którą GDD podaje wprost. Dla E Thelume (0.4, 1.8, 0.7,",
+    "   0.9) i N = (2.4, 1.1, 0.5, 1.6): z = (3.636, 0.875, 0.2, 1.167),",
+    "   Δ = sqrt(0.35·13.22 + 0.25·0.766 + 0.15·0.04 + 0.25·1.361) = 2.273,",
+    "   A = 1.15 − 0.15·2.273 = 0.809 ≈ 0.81 z GDD §5.2. Wąska tolerancja G (0.55)",
+    "   jest przy tym charakterystyką postaci, nie liczbą dopasowaną do wyniku:",
+    "   stwór zbudowany pod 2.4 G jest poza nią kaleką.",
+    "",
+    "2. STATYSTYKI. VIT 1150 = górna granica z GDD §4.1 (850–1150), defense 0.93",
+    "   przy dolnej granicy 0.92 z §6 (M_def to mnożnik OTRZYMYWANYCH obrażeń,",
+    "   więc mniej = twardziej; TZAR-EKH ma 1.06 i 900 VIT — to jest ta sama oś",
+    "   widziana z dwóch końców). walk 2.6 / dash 4.4 to najwolniejsze wartości",
+    "   w shipowanej szóstce; brak jakiejkolwiek opcji powietrznej (airOptions",
+    "   ['none']) jest celowy — grappler bez ucieczki w górę musi wchodzić przez",
+    "   ziemię i to jest cała jego gra.",
+    "",
+    "3. INTEGRITY 140/segment (GDD §4.2 dopuszcza 90–200; TZAR-EKH ma 90).",
+    "   Suma 700 przy 1150 VIT: rozmontowanie VOR'KALA Rendem ma trwać, bo",
+    "   fraktura zabiera mu armor, czyli jedyny sposób wejścia w zwarcie.",
+    "",
+    "4. FRAME DATA wg konwencji z GDD §3.2, klasa po klasie:",
+    "   Light 5–7 / 2 / 8–11 / +2…−2 / 22–30, Medium 9–13 / 3 / 15–20 / −3…−6 /",
+    "   45–60, Heavy 14–20 / 3–5 / 24–32 / −8…−14 / 75–100, Rend 12–18 / 4–6 /",
+    "   22–30 / −5…−11 / 30–50 + wysoki Rend, Command grab 6–12 / 2 / 34–42 /",
+    "   60–110, Reversal DP 3–6 (i1–7 inv) / 6 / 30–38 / −20…−26 / 85–110.",
+    "   VOR'KAL siedzi przy GÓRNYCH granicach startupu i recovery każdej klasy —",
+    "   to jest jego koszt za armor i obrażenia.",
+    "",
+    "   Wyjątek: 4M 'Slag Backhand' (overhead) ma startup 22, czyli poza tabelą.",
+    "   Tabela §3.2 nie ma wiersza dla overheadów, a overhead szybszy niż ~20f",
+    "   przy grapplerze z armorem robi z mixupu zgadywankę bez reakcji. Startup",
+    "   jest tu świadomie POZA klasą Medium i tak jest opisany w movelist.",
+    "",
+    "5. COMMAND GRAB 'Mass Driver' (41236 + Grab): startup 9, active 2,",
+    "   recovery 38, dmg 105, proration 0.65 (§6). Atrybuty: command_grab +",
+    "   unblockable — GDD §3.3 mówi wprost, że command grabów NIE DA SIĘ breakować,",
+    "   i to jest ich sens; brak breaku nie jest osobnym polem, wynika z atrybutu.",
+    "   Armor: 1 trafienie w oknie i3–9, czyli przez cały startup do klatki",
+    "   chwytu. To jest ten armor, który GDD §5.2 odbiera mu na Thelume przy",
+    "   A = 0.81: skalowanie liczby trafień idzie z armorHits w envSensitive",
+    "   POSTACI (kontrakt MoveEnvBit nie ma bitu armorHits — patrz raport),",
+    "   a envSensitive TEGO ruchu ma 'range' (dawne move:massDriver.range).",
+    "",
+    "6. onBlock nie jest przepisane 'na oko' — walidator wymusza",
+    "   onBlock = blockstun + active − recovery − 1, więc blockstun każdego",
+    "   pierwszego hitboxa jest WYLICZONY z docelowej liczby OB. Tak samo onHit",
+    "   z hitstunu. Ruchy bez hitboxa (Ballast, TECTONIC, Sever) mają OB/OH = 0",
+    "   i reguła ich nie dotyczy.",
+    "",
+    "JEDNOSTKI: jak w tzar-ekh.json — hitboxy i knockback w jednostkach świata u,",
+    "kości w centy-jednostkach (u × 100), kąty poz w Q12 (0..4095), klatki od 0.",
+    "Kierunek command normala idzie w input.direction (numpad względem facingu),",
+    "nigdy w input.buttons.",
+    "",
+    "HURTBOXY DOMYŚLNE (pole 'hurtboxes', kontrakt CH_HURTBOX_OFF/COUNT od 2026-08-24):",
+    "zestaw obowiązujący zawsze, gdy ruch nie ma nadpisań. Bez niego symulacja",
+    "zgadywała segment trafienia w postać stojącą bezczynnie po skutkach ubocznych",
+    "fraktury — a VOR'KAL ma DWA segmenty z 'loseArmor' (r_gauntlet i carapace),",
+    "czyli jest dokładnie tą postacią, na której ta heurystyka się łamie.",
+    "",
+    "  * x, y to ŚRODEK pudełka, w, h to PEŁNE wymiary (ta sama konwencja co hitboxy).",
+    "  * x do przodu względem facingu, y w dół, 0 = podłoga.",
+    "  * proporcje z rigu: nogi 0..-1.08 (udo 40 + goleń 42 + miednica 26),",
+    "    tułów -1.08..-1.62 (torso 54), płyta pancerza (carapace_plate 40) wystaje",
+    "    W TYŁ nad barkami, grzebień -1.62..-2.06 (neck 14 + skull 30),",
+    "    pięści trzymane z przodu (upper 42 + fore 40 + fist 22).",
+    "  * KOLEJNOŚĆ JEST ZNACZĄCA — sim bierze pierwsze zachodzące pudełko,",
+    "    więc rdzeń idzie przed kończynami."
+  ],
+
+  "id": 0,
+  "name": "VOR'KAL",
+  "planet": "Khaal-9",
+  "material": "chitin",
+
+  "native": { "G": 2.4, "rho": 1.1, "lambda": 0.5, "T": 1.6 },
+  "tolerance": { "G": 0.55, "rho": 0.8, "lambda": 1.0, "T": 0.6 },
+
+  "stats": {
+    "vit": 1150,
+    "walk": 2.6,
+    "dash": 4.4,
+    "defense": 0.93,
+    "jumpVel": 11.8,
+    "airOptions": ["none"],
+    "pushW": 1.55,
+    "pushH": 2.3
+  },
+
+  "segments": [
+    { "id": "r_gauntlet", "integrity": 140, "onFracture": ["loseArmor"] },
+    { "id": "l_gauntlet", "integrity": 140, "onFracture": ["loseWallsplat"] },
+    { "id": "carapace", "integrity": 140, "onFracture": ["loseArmor"] },
+    { "id": "legs", "integrity": 140, "onFracture": ["walkSpeed-20", "backdashNoInvuln"] },
+    { "id": "crest", "integrity": 140, "onFracture": ["loseBrace"] }
+  ],
+
+  "envSensitive": ["walkSpeed", "armorHits"],
+
+  "bones": [
+    { "id": "root", "parent": null, "len": 0, "w0": 0, "w1": 0, "segment": null },
+    { "id": "pelvis", "parent": "root", "len": 26, "w0": 52, "w1": 48, "segment": "legs" },
+    { "id": "torso", "parent": "pelvis", "len": 54, "w0": 62, "w1": 56, "segment": "carapace" },
+    { "id": "carapace_plate", "parent": "torso", "len": 40, "w0": 68, "w1": 30, "segment": "carapace" },
+    { "id": "neck", "parent": "torso", "len": 14, "w0": 30, "w1": 28, "segment": "crest" },
+    { "id": "skull", "parent": "neck", "len": 30, "w0": 34, "w1": 20, "segment": "crest" },
+    { "id": "r_upper", "parent": "torso", "len": 42, "w0": 34, "w1": 30, "segment": "r_gauntlet" },
+    { "id": "r_fore", "parent": "r_upper", "len": 40, "w0": 32, "w1": 34, "segment": "r_gauntlet" },
+    { "id": "r_fist", "parent": "r_fore", "len": 22, "w0": 38, "w1": 34, "segment": "r_gauntlet" },
+    { "id": "l_upper", "parent": "torso", "len": 42, "w0": 34, "w1": 30, "segment": "l_gauntlet" },
+    { "id": "l_fore", "parent": "l_upper", "len": 40, "w0": 32, "w1": 34, "segment": "l_gauntlet" },
+    { "id": "l_fist", "parent": "l_fore", "len": 22, "w0": 38, "w1": 34, "segment": "l_gauntlet" },
+    { "id": "r_thigh", "parent": "pelvis", "len": 40, "w0": 34, "w1": 28, "segment": "legs" },
+    { "id": "r_shin", "parent": "r_thigh", "len": 42, "w0": 28, "w1": 22, "segment": "legs" },
+    { "id": "l_thigh", "parent": "pelvis", "len": 40, "w0": 34, "w1": 28, "segment": "legs" },
+    { "id": "l_shin", "parent": "l_thigh", "len": 42, "w0": 28, "w1": 22, "segment": "legs" }
+  ],
+  "hurtboxes": [
+    { "x": 0.05, "y": -1.86, "w": 0.42, "h": 0.44, "segment": "crest" },
+    { "x": -0.28, "y": -1.66, "w": 0.9, "h": 0.44, "segment": "carapace" },
+    { "x": -0.02, "y": -1.34, "w": 0.86, "h": 0.6, "segment": "carapace" },
+    { "x": 0.0, "y": -0.55, "w": 0.9, "h": 1.1, "segment": "legs" },
+    { "x": 0.46, "y": -1.44, "w": 0.6, "h": 0.54, "segment": "r_gauntlet" },
+    { "x": 0.38, "y": -1.1, "w": 0.56, "h": 0.5, "segment": "l_gauntlet" }
+  ],
+
+  "moves": [
+    {
+      "id": "5L",
+      "name": "Piston Jab",
+      "input": { "motion": "none", "buttons": ["L"], "stance": "ground" },
+      "startup": 6, "active": 2, "recovery": 10,
+      "onBlock": -1, "onHit": 3,
+      "damage": 26, "rend": 0,
+      "proration": 0.9,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["normal", "special", "surge"], "onBlock": ["normal", "surge"] },
+      "properties": [],
+      "sourceSegment": "r_gauntlet",
+      "hitboxes": [
+        { "frames": [6, 7], "x": 0.95, "y": -1.5, "w": 0.9, "h": 0.5,
+          "hitstun": 12, "blockstun": 8,
+          "knockback": { "x": 1.2, "y": 0.0 }, "hitstop": 5, "rend": 0 }
+      ],
+      "poseTrack": "piston_jab"
+    },
+    {
+      "id": "5M",
+      "name": "Slab Swing",
+      "input": { "motion": "none", "buttons": ["M"], "stance": "ground" },
+      "startup": 12, "active": 3, "recovery": 19,
+      "onBlock": -5, "onHit": 1,
+      "damage": 58, "rend": 6,
+      "proration": 0.8,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["special", "surge"], "onBlock": ["surge"] },
+      "properties": [],
+      "sourceSegment": "l_gauntlet",
+      "hitboxes": [
+        { "frames": [12, 14], "x": 1.15, "y": -1.6, "w": 1.25, "h": 0.7,
+          "hitstun": 18, "blockstun": 12,
+          "knockback": { "x": 2.2, "y": 0.0 }, "hitstop": 7, "rend": 6 }
+      ],
+      "poseTrack": "slab_swing"
+    },
+    {
+      "id": "5H",
+      "name": "Anvil Drop",
+      "input": { "motion": "none", "buttons": ["H"], "stance": "ground" },
+      "startup": 18, "active": 4, "recovery": 30,
+      "onBlock": -12, "onHit": 2,
+      "damage": 98, "rend": 10,
+      "proration": 0.75,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["special", "surge"], "onBlock": ["surge"] },
+      "properties": ["armor", "wallsplatOnCounter"],
+      "sourceSegment": "r_gauntlet",
+      "hitboxes": [
+        { "frames": [18, 21], "x": 1.1, "y": -1.9, "w": 1.4, "h": 1.3,
+          "hitstun": 29, "blockstun": 15,
+          "knockback": { "x": 4.6, "y": -1.2 }, "hitstop": 10, "rend": 10 }
+      ],
+      "hurtboxOverrides": [
+        { "frames": [14, 24],
+          "boxes": [ { "x": 0.9, "y": -2.3, "w": 1.6, "h": 1.0, "segment": "r_gauntlet" } ] }
+      ],
+      "poseTrack": "anvil_drop",
+      "armor": { "hits": 1, "frames": [4, 18] }
+    },
+    {
+      "id": "5R",
+      "name": "Grind Plate",
+      "input": { "motion": "none", "buttons": ["R"], "stance": "ground" },
+      "startup": 16, "active": 5, "recovery": 27,
+      "onBlock": -9, "onHit": -1,
+      "damage": 46, "rend": 32,
+      "proration": 0.8,
+      "attribute": ["low"],
+      "cancels": { "onHit": ["special", "surge"], "onBlock": ["surge"] },
+      "properties": [],
+      "sourceSegment": "l_gauntlet",
+      "hitboxes": [
+        { "frames": [16, 20], "x": 1.0, "y": -0.45, "w": 1.6, "h": 0.5,
+          "hitstun": 22, "blockstun": 14,
+          "knockback": { "x": 1.8, "y": 0.0 }, "hitstop": 8, "rend": 32 }
+      ],
+      "hurtboxOverrides": [
+        { "frames": [15, 22],
+          "boxes": [ { "x": 0.8, "y": -0.5, "w": 1.7, "h": 0.5, "segment": "l_gauntlet" } ] }
+      ],
+      "poseTrack": "grind_plate"
+    },
+    {
+      "id": "2L",
+      "name": "Low Piston",
+      "input": { "motion": "none", "buttons": ["L"], "stance": "crouch" },
+      "startup": 6, "active": 2, "recovery": 11,
+      "onBlock": -2, "onHit": 2,
+      "damage": 24, "rend": 0,
+      "proration": 0.9,
+      "attribute": ["low"],
+      "cancels": { "onHit": ["normal", "special", "surge"], "onBlock": ["normal", "surge"] },
+      "properties": [],
+      "sourceSegment": "legs",
+      "hitboxes": [
+        { "frames": [6, 7], "x": 0.85, "y": -0.4, "w": 0.85, "h": 0.4,
+          "hitstun": 12, "blockstun": 8,
+          "knockback": { "x": 1.0, "y": 0.0 }, "hitstop": 5, "rend": 0 }
+      ],
+      "poseTrack": "low_piston"
+    },
+    {
+      "id": "2M",
+      "name": "Ankle Breaker",
+      "input": { "motion": "none", "buttons": ["M"], "stance": "crouch" },
+      "startup": 12, "active": 3, "recovery": 20,
+      "onBlock": -6, "onHit": 0,
+      "damage": 52, "rend": 8,
+      "proration": 0.8,
+      "attribute": ["low"],
+      "cancels": { "onHit": ["special", "surge"], "onBlock": ["surge"] },
+      "properties": [],
+      "sourceSegment": "legs",
+      "hitboxes": [
+        { "frames": [12, 14], "x": 1.05, "y": -0.4, "w": 1.3, "h": 0.45,
+          "hitstun": 18, "blockstun": 12,
+          "knockback": { "x": 1.6, "y": 0.0 }, "hitstop": 6, "rend": 8 }
+      ],
+      "poseTrack": "ankle_breaker"
+    },
+    {
+      "id": "2H",
+      "name": "Uppercrag",
+      "input": { "motion": "none", "buttons": ["H"], "stance": "crouch" },
+      "startup": 16, "active": 3, "recovery": 32,
+      "onBlock": -14, "onHit": 4,
+      "damage": 88, "rend": 6,
+      "proration": 0.7,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["special", "surge", "jump"], "onBlock": ["surge"] },
+      "properties": ["launcher"],
+      "sourceSegment": "r_gauntlet",
+      "hitboxes": [
+        { "frames": [16, 18], "x": 0.8, "y": -2.1, "w": 1.1, "h": 1.8,
+          "hitstun": 34, "blockstun": 16,
+          "knockback": { "x": 1.0, "y": -7.8 }, "hitstop": 9, "rend": 6 }
+      ],
+      "poseTrack": "uppercrag"
+    },
+    {
+      "id": "6H",
+      "name": "Shoulder Ram",
+      "input": { "motion": "none", "direction": "6", "buttons": ["H"], "stance": "ground" },
+      "startup": 20, "active": 3, "recovery": 28,
+      "onBlock": -8, "onHit": 1,
+      "damage": 95, "rend": 14,
+      "proration": 0.75,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["surge"], "onBlock": [] },
+      "properties": ["armor", "advance"],
+      "sourceSegment": "carapace",
+      "hitboxes": [
+        { "frames": [20, 22], "x": 1.05, "y": -1.35, "w": 1.5, "h": 1.4,
+          "hitstun": 27, "blockstun": 18,
+          "knockback": { "x": 5.0, "y": -0.4 }, "hitstop": 11, "rend": 14 }
+      ],
+      "hurtboxOverrides": [
+        { "frames": [17, 25],
+          "boxes": [ { "x": 0.7, "y": -1.6, "w": 1.8, "h": 1.5, "segment": "carapace" } ] }
+      ],
+      "poseTrack": "shoulder_ram",
+      "armor": { "hits": 1, "frames": [5, 20] }
+    },
+    {
+      "id": "4M",
+      "name": "Slag Backhand",
+      "input": { "motion": "none", "direction": "4", "buttons": ["M"], "stance": "ground" },
+      "startup": 22, "active": 3, "recovery": 24,
+      "onBlock": -6, "onHit": 6,
+      "damage": 62, "rend": 4,
+      "proration": 0.8,
+      "attribute": ["overhead"],
+      "cancels": { "onHit": ["special", "surge"], "onBlock": ["surge"] },
+      "properties": [],
+      "sourceSegment": "l_gauntlet",
+      "hitboxes": [
+        { "frames": [22, 24], "x": 1.0, "y": -2.0, "w": 1.2, "h": 1.1,
+          "hitstun": 28, "blockstun": 16,
+          "knockback": { "x": 2.0, "y": -0.6 }, "hitstop": 8, "rend": 4 }
+      ],
+      "poseTrack": "slag_backhand"
+    },
+    {
+      "id": "41236Grab",
+      "name": "Mass Driver",
+      "input": { "motion": "41236", "buttons": ["Grab"], "stance": "ground" },
+      "startup": 9, "active": 2, "recovery": 38,
+      "onBlock": 0, "onHit": 0,
+      "damage": 105, "rend": 0,
+      "proration": 0.65,
+      "attribute": ["command_grab", "unblockable"],
+      "cancels": { "onHit": ["surge"], "onBlock": [] },
+      "properties": ["armor"],
+      "sourceSegment": "r_gauntlet",
+      "hitboxes": [
+        { "frames": [9, 10], "x": 0.9, "y": -1.2, "w": 1.3, "h": 2.2,
+          "hitstun": 46, "blockstun": 0,
+          "knockback": { "x": 1.0, "y": -2.0 }, "hitstop": 14, "rend": 0 }
+      ],
+      "hurtboxOverrides": [
+        { "frames": [9, 30],
+          "boxes": [ { "x": 0.6, "y": -1.3, "w": 1.4, "h": 2.0, "segment": "r_gauntlet" } ] }
+      ],
+      "poseTrack": "mass_driver",
+      "armor": { "hits": 1, "frames": [3, 9] },
+      "envSensitive": ["range"]
+    },
+    {
+      "id": "236M",
+      "name": "Magma Fist",
+      "input": { "motion": "236", "buttons": ["M"], "stance": "ground" },
+      "startup": 16, "active": 3, "recovery": 22,
+      "onBlock": -3, "onHit": 5,
+      "damage": 72, "rend": 12,
+      "proration": 0.8,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["surge"], "onBlock": ["surge"] },
+      "properties": ["advance", "armor"],
+      "sourceSegment": "r_gauntlet",
+      "hitboxes": [
+        { "frames": [16, 18], "x": 1.35, "y": -1.5, "w": 1.4, "h": 0.9,
+          "hitstun": 25, "blockstun": 17,
+          "knockback": { "x": 3.2, "y": 0.0 }, "hitstop": 9, "rend": 12 }
+      ],
+      "poseTrack": "magma_fist",
+      "armor": { "hits": 1, "frames": [4, 16] }
+    },
+    {
+      "id": "623H",
+      "name": "Rising Crag",
+      "input": { "motion": "623", "buttons": ["H"], "stance": "ground" },
+      "startup": 5, "active": 6, "recovery": 36,
+      "onBlock": -24, "onHit": 1,
+      "damage": 100, "rend": 0,
+      "proration": 0.7,
+      "attribute": ["high"],
+      "cancels": { "onHit": ["surge"], "onBlock": [] },
+      "properties": ["invuln", "launcher"],
+      "sourceSegment": "carapace",
+      "hitboxes": [
+        { "frames": [5, 10], "x": 0.7, "y": -2.4, "w": 1.2, "h": 2.4,
+          "hitstun": 32, "blockstun": 7,
+          "knockback": { "x": 0.8, "y": -8.4 }, "hitstop": 10, "rend": 0 }
+      ],
+      "poseTrack": "rising_crag",
+      "invuln": { "frames": [1, 7], "kind": ["strike", "throw"] }
+    },
+    {
+      "id": "214M",
+      "name": "Ballast",
+      "input": { "motion": "214", "buttons": ["M"], "stance": "ground" },
+      "startup": 20, "active": 0, "recovery": 26,
+      "onBlock": 0, "onHit": 0,
+      "damage": 0, "rend": 0,
+      "proration": 1.0,
+      "attribute": [],
+      "cancels": { "onHit": [], "onBlock": [] },
+      "properties": ["install"],
+      "sourceSegment": "carapace",
+      "hitboxes": [],
+      "poseTrack": "ballast"
+    },
+    {
+      "id": "236236LM",
+      "name": "Foundry Piledriver",
+      "input": { "motion": "236236", "buttons": ["L", "M"], "stance": "ground" },
+      "startup": 6, "active": 2, "recovery": 44,
+      "onBlock": 0, "onHit": 0,
+      "damage": 240, "rend": 0,
+      "proration": 0.65,
+      "attribute": ["command_grab", "unblockable"],
+      "cancels": { "onHit": [], "onBlock": [] },
+      "properties": ["invuln"],
+      "sourceSegment": "r_gauntlet",
+      "surgeCost": 100,
+      "hitboxes": [
+        { "frames": [6, 7], "x": 0.9, "y": -1.2, "w": 1.5, "h": 2.4,
+          "hitstun": 60, "blockstun": 0,
+          "knockback": { "x": 0.6, "y": -3.0 }, "hitstop": 22, "rend": 0 }
+      ],
+      "poseTrack": "foundry_piledriver",
+      "invuln": { "frames": [1, 7], "kind": ["full"] }
+    },
+    {
+      "id": "236236HR",
+      "name": "TECTONIC",
+      "input": { "motion": "236236", "buttons": ["H", "R"], "stance": "ground" },
+      "startup": 12, "active": 0, "recovery": 30,
+      "onBlock": 0, "onHit": 0,
+      "damage": 0, "rend": 0,
+      "proration": 1.0,
+      "attribute": [],
+      "cancels": { "onHit": [], "onBlock": [] },
+      "properties": ["install"],
+      "sourceSegment": "carapace",
+      "surgeCost": 300,
+      "hitboxes": [],
+      "poseTrack": "tectonic"
+    },
+    {
+      "id": "214214R",
+      "name": "Sever: Shed Plate",
+      "input": { "motion": "214214", "buttons": ["R"], "stance": "ground" },
+      "startup": 5, "active": 0, "recovery": 40,
+      "onBlock": 0, "onHit": 0,
+      "damage": 0, "rend": 0,
+      "proration": 1.0,
+      "attribute": [],
+      "cancels": { "onHit": [], "onBlock": [] },
+      "properties": [],
+      "sourceSegment": "carapace",
+      "requiresFracture": true,
+      "hitboxes": [],
+      "poseTrack": "shed_plate"
+    }
+  ],
+
+  "poses": {
+    "piston_jab": {
+      "keys": [
+        { "f": 0, "angles": { "torso": 30, "r_upper": 3700, "r_fore": 260, "r_fist": 0 } },
+        { "f": 6, "angles": { "torso": 12, "r_upper": 3960, "r_fore": 60, "r_fist": 0 }, "ease": "snap" },
+        { "f": 10, "angles": { "torso": 20, "r_upper": 3860, "r_fore": 150, "r_fist": 0 } },
+        { "f": 17, "angles": { "torso": 30, "r_upper": 3700, "r_fore": 260, "r_fist": 0 } }
+      ]
+    },
+    "slab_swing": {
+      "keys": [
+        { "f": 0, "angles": { "torso": 30, "l_upper": 400, "l_fore": 3800, "l_fist": 0 } },
+        { "f": 8, "angles": { "torso": 90, "l_upper": 700, "l_fore": 3600, "l_fist": 40 } },
+        { "f": 12, "angles": { "torso": 4020, "l_upper": 120, "l_fore": 4000, "l_fist": 0 }, "ease": "snap" },
+        { "f": 18, "angles": { "torso": 3990, "l_upper": 220, "l_fore": 3900, "l_fist": 0 } },
+        { "f": 33, "angles": { "torso": 30, "l_upper": 400, "l_fore": 3800, "l_fist": 0 } }
+      ]
+    },
+    "anvil_drop": {
+      "keys": [
+        { "f": 0, "angles": { "torso": 30, "r_upper": 3700, "r_fore": 260, "carapace_plate": 40 } },
+        { "f": 13, "angles": { "torso": 3900, "r_upper": 3200, "r_fore": 700, "carapace_plate": 120, "skull": 60 } },
+        { "f": 18, "angles": { "torso": 140, "r_upper": 260, "r_fore": 40, "carapace_plate": 20 }, "ease": "snap" },
+        { "f": 26, "angles": { "torso": 100, "r_upper": 200, "r_fore": 120, "carapace_plate": 30 } },
+        { "f": 51, "angles": { "torso": 30, "r_upper": 3700, "r_fore": 260, "carapace_plate": 40 } }
+      ]
+    },
+    "grind_plate": {
+      "keys": [
+        { "f": 0, "angles": { "pelvis": 40, "torso": 60, "l_upper": 400, "l_fore": 3800 } },
+        { "f": 11, "angles": { "pelvis": 160, "torso": 180, "l_upper": 600, "l_fore": 3600 } },
+        { "f": 16, "angles": { "pelvis": 210, "torso": 240, "l_upper": 3300, "l_fore": 3200 }, "ease": "snap" },
+        { "f": 24, "angles": { "pelvis": 180, "torso": 200, "l_upper": 3500, "l_fore": 3400 } },
+        { "f": 47, "angles": { "pelvis": 40, "torso": 60, "l_upper": 400, "l_fore": 3800 } }
+      ]
+    },
+    "low_piston": {
+      "keys": [
+        { "f": 0, "angles": { "pelvis": 220, "torso": 140, "r_upper": 3600, "r_fore": 300 } },
+        { "f": 6, "angles": { "pelvis": 230, "torso": 150, "r_upper": 3500, "r_fore": 120 }, "ease": "snap" },
+        { "f": 10, "angles": { "pelvis": 226, "torso": 146, "r_upper": 3550, "r_fore": 200 } },
+        { "f": 18, "angles": { "pelvis": 220, "torso": 140, "r_upper": 3600, "r_fore": 300 } }
+      ]
+    },
+    "ankle_breaker": {
+      "keys": [
+        { "f": 0, "angles": { "pelvis": 220, "torso": 140, "l_upper": 500, "l_fore": 3700 } },
+        { "f": 8, "angles": { "pelvis": 250, "torso": 170, "l_upper": 700, "l_fore": 3500 } },
+        { "f": 12, "angles": { "pelvis": 280, "torso": 190, "l_upper": 3200, "l_fore": 3100 }, "ease": "snap" },
+        { "f": 20, "angles": { "pelvis": 240, "torso": 160, "l_upper": 3600, "l_fore": 3400 } },
+        { "f": 34, "angles": { "pelvis": 220, "torso": 140, "l_upper": 500, "l_fore": 3700 } }
+      ]
+    },
+    "uppercrag": {
+      "keys": [
+        { "f": 0, "angles": { "pelvis": 220, "torso": 140, "r_upper": 3600, "r_fore": 300 } },
+        { "f": 11, "angles": { "pelvis": 260, "torso": 200, "r_upper": 3400, "r_fore": 500 } },
+        { "f": 16, "angles": { "pelvis": 20, "torso": 3940, "r_upper": 900, "r_fore": 60 }, "ease": "snap" },
+        { "f": 24, "angles": { "pelvis": 60, "torso": 40, "r_upper": 700, "r_fore": 200 } },
+        { "f": 50, "angles": { "pelvis": 220, "torso": 140, "r_upper": 3600, "r_fore": 300 } }
+      ]
+    },
+    "shoulder_ram": {
+      "keys": [
+        { "f": 0, "angles": { "torso": 30, "carapace_plate": 40, "r_upper": 3700, "skull": 0 } },
+        { "f": 14, "angles": { "torso": 3820, "carapace_plate": 3960, "r_upper": 3560, "skull": 3980 } },
+        { "f": 20, "angles": { "torso": 300, "carapace_plate": 260, "r_upper": 3840, "skull": 120 }, "ease": "snap" },
+        { "f": 28, "angles": { "torso": 200, "carapace_plate": 160, "r_upper": 3780, "skull": 60 } },
+        { "f": 50, "angles": { "torso": 30, "carapace_plate": 40, "r_upper": 3700, "skull": 0 } }
+      ]
+    },
+    "slag_backhand": {
+      "keys": [
+        { "f": 0, "angles": { "torso": 30, "l_upper": 400, "l_fore": 3800, "l_fist": 0 } },
+        { "f": 15, "angles": { "torso": 3860, "l_upper": 3300, "l_fore": 3500, "l_fist": 3960 } },
+        { "f": 22, "angles": { "torso": 160, "l_upper": 940, "l_fore": 3980, "l_fist": 60 }, "ease": "snap" },
+        { "f": 30, "angles": { "torso": 90, "l_upper": 620, "l_fore": 3900, "l_fist": 20 } },
+        { "f": 48, "angles": { "torso": 30, "l_upper": 400, "l_fore": 3800, "l_fist": 0 } }
+      ]
+    },
+    "mass_driver": {
+      "keys": [
+        { "f": 0, "angles": { "torso": 30, "r_upper": 3700, "l_upper": 400, "pelvis": 20 } },
+        { "f": 9, "angles": { "torso": 3980, "r_upper": 3400, "l_upper": 700, "pelvis": 40 }, "ease": "snap" },
+        { "f": 16, "angles": { "torso": 500, "r_upper": 3000, "l_upper": 1100, "pelvis": 160 } },
+        { "f": 26, "angles": { "torso": 900, "r_upper": 2600, "l_upper": 1500, "pelvis": 300 }, "ease": "snap" },
+        { "f": 34, "angles": { "torso": 200, "r_upper": 3600, "l_upper": 500, "pelvis": 60 } },
+        { "f": 48, "angles": { "torso": 30, "r_upper": 3700, "l_upper": 400, "pelvis": 20 } }
+      ]
+    },
+    "magma_fist": {
+      "keys": [
+        { "f": 0, "angles": { "torso": 30, "r_upper": 3700, "r_fore": 260, "r_fist": 0 } },
+        { "f": 11, "angles": { "torso": 3900, "r_upper": 3450, "r_fore": 620, "r_fist": 3900 } },
+        { "f": 16, "angles": { "torso": 120, "r_upper": 4040, "r_fore": 30, "r_fist": 40 }, "ease": "snap" },
+        { "f": 23, "angles": { "torso": 80, "r_upper": 3920, "r_fore": 140, "r_fist": 10 } },
+        { "f": 40, "angles": { "torso": 30, "r_upper": 3700, "r_fore": 260, "r_fist": 0 } }
+      ]
+    },
+    "rising_crag": {
+      "keys": [
+        { "f": 0, "angles": { "pelvis": 100, "torso": 80, "r_upper": 3600, "r_fore": 300 } },
+        { "f": 5, "angles": { "pelvis": 3980, "torso": 3900, "r_upper": 1000, "r_fore": 40 }, "ease": "snap" },
+        { "f": 12, "angles": { "pelvis": 40, "torso": 3960, "r_upper": 820, "r_fore": 120 } },
+        { "f": 24, "angles": { "pelvis": 120, "torso": 140, "r_upper": 600, "r_fore": 260 } },
+        { "f": 46, "angles": { "pelvis": 100, "torso": 80, "r_upper": 3600, "r_fore": 300 } }
+      ]
+    },
+    "ballast": {
+      "keys": [
+        { "f": 0, "angles": { "pelvis": 20, "torso": 30, "carapace_plate": 40 } },
+        { "f": 20, "angles": { "pelvis": 180, "torso": 220, "carapace_plate": 3900 }, "ease": "snap" },
+        { "f": 30, "angles": { "pelvis": 140, "torso": 180, "carapace_plate": 3940 } },
+        { "f": 45, "angles": { "pelvis": 20, "torso": 30, "carapace_plate": 40 } }
+      ]
+    },
+    "foundry_piledriver": {
+      "keys": [
+        { "f": 0, "angles": { "torso": 30, "r_upper": 3700, "l_upper": 400, "pelvis": 20 } },
+        { "f": 6, "angles": { "torso": 3900, "r_upper": 3200, "l_upper": 900, "pelvis": 60 }, "ease": "snap" },
+        { "f": 18, "angles": { "torso": 1200, "r_upper": 2400, "l_upper": 1700, "pelvis": 800 } },
+        { "f": 30, "angles": { "torso": 2400, "r_upper": 1200, "l_upper": 2900, "pelvis": 1900 } },
+        { "f": 40, "angles": { "torso": 300, "r_upper": 3500, "l_upper": 600, "pelvis": 100 }, "ease": "snap" },
+        { "f": 51, "angles": { "torso": 30, "r_upper": 3700, "l_upper": 400, "pelvis": 20 } }
+      ]
+    },
+    "tectonic": {
+      "keys": [
+        { "f": 0, "angles": { "torso": 30, "carapace_plate": 40, "skull": 0, "pelvis": 20 } },
+        { "f": 12, "angles": { "torso": 3800, "carapace_plate": 300, "skull": 3900, "pelvis": 3960 }, "ease": "snap" },
+        { "f": 26, "angles": { "torso": 3900, "carapace_plate": 200, "skull": 3950, "pelvis": 3990 } },
+        { "f": 41, "angles": { "torso": 30, "carapace_plate": 40, "skull": 0, "pelvis": 20 } }
+      ]
+    },
+    "shed_plate": {
+      "keys": [
+        { "f": 0, "angles": { "torso": 30, "carapace_plate": 40, "skull": 0 } },
+        { "f": 5, "angles": { "torso": 3700, "carapace_plate": 900, "skull": 3800 }, "ease": "snap" },
+        { "f": 20, "angles": { "torso": 200, "carapace_plate": 3600, "skull": 100 } },
+        { "f": 44, "angles": { "torso": 30, "carapace_plate": 40, "skull": 0 } }
+      ]
+    }
+  }
+}

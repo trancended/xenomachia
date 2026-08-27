@@ -1,0 +1,452 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "ziarnoZegaraMs": 0.1,
+  "budzetMs": 8,
+  "mieściSieWBudzecie": true,
+  "zapasDoBudzetu": 1.2,
+  "rozmiar": {
+    "css": [
+      1280,
+      720
+    ],
+    "wewnetrzny": [
+      1280,
+      720
+    ],
+    "renderScale": 1
+  },
+  "scena": {
+    "arena": "Slag Foundry",
+    "postacie": [
+      {
+        "nazwa": "TZAR-EKH",
+        "kosci": 18,
+        "tris": 214
+      },
+      {
+        "nazwa": "VOR'KAL",
+        "kosci": 16,
+        "tris": 172
+      }
+    ],
+    "drawCalls": 8
+  },
+  "budzet": {
+    "metoda": "vsync, 1300 klatek pełnej sceny; zegar GPU na każdej, gl.finish() co drugiej",
+    "czasGpu": {
+      "n": 1300,
+      "mean": 5.433,
+      "se": 0.032,
+      "median": 5.348,
+      "p95": 6.616,
+      "max": 30.348
+    },
+    "renderSync": {
+      "n": 650,
+      "mean": 0.283,
+      "se": 0.006,
+      "median": 0.3,
+      "p95": 0.5,
+      "max": 0.8
+    },
+    "renderCpuOnly": {
+      "n": 650,
+      "mean": 0.256,
+      "se": 0.006,
+      "median": 0.2,
+      "p95": 0.5,
+      "max": 1
+    },
+    "rafGap": {
+      "n": 1300,
+      "mean": 16.749,
+      "se": 0.044,
+      "median": 16.7,
+      "p95": 17.4,
+      "max": 49.9
+    },
+    "uwagaOZiarnie": "pojedyncza próbka jest wielokrotnością 0.1 ms; budżet 8 ms jest 80× większy od kwantu, więc werdykt budżetowy jest odporny na ziarno"
+  },
+  "etapy": {
+    "metoda": "ablacja blokowa na zegarze GPU, tempo vsync, 5 przeplecionych rund po 18 klatek rozgrzewki + 60 próbek",
+    "kontrola": {
+      "opis": "koszt klatki musi być LINIOWY w liczbie pikseli (renderScale 0.5 / 0.707 / 1.0 = 1× : 2× : 4×). Piksela, który musi zostać zacieniowany, sterownik nie może pominąć.",
+      "pikseli": {
+        "skala05": 230400,
+        "skala07": 460645,
+        "skala10": 921600
+      },
+      "czasMs": {
+        "skala05": 2.067,
+        "skala07": 3.079,
+        "skala10": 5.248
+      },
+      "skala07OczekiwaneMs": 3.127,
+      "skala07ResztaWzgl": 0.015,
+      "wzrost4xPikseli": 2.54,
+      "kosztStalyMs": 1.007,
+      "msNaMegapiksel": 4.603,
+      "zegarGpuWiarygodny": true,
+      "probekGpu": 300,
+      "disjointow": 0
+    },
+    "kontrolaPowtorzenia": {
+      "opis": "scena dołożona DRUGI RAZ do niewyczyszczonego celu; gdyby GPU nie eliminowało przykrytego wypełnienia, przyrost byłby równy kosztowi sceny",
+      "przyrostGpuMs": 0.433,
+      "kosztScenyGpuMs": 4.55,
+      "trafnoscGpu": 0.1,
+      "trafnoscZegarScienny": 0.56,
+      "stosunekZegarScienny": 1.21,
+      "stosunekZegarGpu": 1.08,
+      "drawCallePelna": 8,
+      "drawCalleDubel": 12,
+      "dziala": false,
+      "wniosek": "GPU eliminuje wypełnienie przykryte nieprzezroczystą geometrią — draw calle się podwoiły, koszt nie; kontrola przez powtórzenie jest tu bezużyteczna",
+      "zegarSciennyWiarygodny": false
+    },
+    "ostrzezenie": null,
+    "zegarScienny": {
+      "klatkaPelnaMs": 0.21,
+      "niepewnoscMs": 0.008,
+      "tlo": -0.023,
+      "tloSe": 0.011,
+      "podloga": 0.018,
+      "podlogaSe": 0.011,
+      "postacie": -0.009,
+      "postacieSe": 0.012,
+      "compositeIClear": 0.128,
+      "compositeIClearSe": 0.006
+    },
+    "zegarGpu": {
+      "klatkaPelnaMs": 5.378,
+      "niepewnoscMs": 0.023,
+      "tlo": 3.694,
+      "podloga": -1.742,
+      "postacie": -0.004,
+      "czastki": 0.03,
+      "swiatla": 0.116,
+      "compositeIClear": 0.531,
+      "p95PelnejMs": 6.008
+    },
+    "rozbicieAddytywne": {
+      "compositeIClear": 0.531,
+      "tlo": 3.694,
+      "podlogaIPostacie": 1.153,
+      "zTegoPostacie": -0.004,
+      "sumaMs": 5.378
+    },
+    "anomaliaPodlogi": {
+      "opis": "wyłączenie warstwy, która ZASŁANIA tło, PODNOSI czas GPU — kafelkowy rasteryzator nie musi liczyć drogiego shadera tła pod nieprzezroczystą geometrią",
+      "pelnaMs": 5.378,
+      "bezPodlogiMs": 7.12,
+      "podlogaOszczedzaMs": 1.742,
+      "bezPostaciMs": 5.383,
+      "postacieOszczedzajaMs": 0.004
+    },
+    "post": {
+      "metoda": "koszt etapu = konfiguracja z JEDNYM etapem minus `bez_postu` (pełna scena, composite bez etapów)",
+      "bazaBezPostuMs": 5.082,
+      "pelnyMs": 0.297,
+      "pelnySe": 0.04,
+      "bloom": 0.256,
+      "grading": 0.027,
+      "aberracja": 0.032,
+      "ziarno": 0.085,
+      "winieta": 0.137,
+      "niepewnoscEtapuMs": {
+        "bloom": 0.051,
+        "grading": 0.039,
+        "aberracja": 0.059,
+        "ziarno": 0.058,
+        "winieta": 0.049
+      },
+      "rozstrzygalny": {
+        "bloom": true,
+        "grading": false,
+        "aberracja": false,
+        "ziarno": false,
+        "winieta": true
+      },
+      "sumaEtapowMs": 0.537,
+      "budzetPostuMs": 2.918,
+      "mieściSie": true,
+      "podlogaSzumuMs": 0,
+      "uwagaOSzumie": "ETAPY WYCHODZĄCE UJEMNIE SĄ NIEMOŻLIWE — włączenie etapu nie zmniejsza pracy GPU. Ich wartość bezwzględna jest empiryczną podłogą szumu (`podlogaSzumuMs`): różnic mniejszych od niej nie wolno czytać jako kosztu etapu. Wiarygodna jest wyłącznie suma całego postu (`pelnyMs` ± `pelnySe`).",
+      "uwagaOAberracji": "aberracja mierzona przy 3 px (§5: impuls do 3 px); przy 0 px shader wchodzi w gałąź bez próbkowania i etap kosztuje ~0"
+    },
+    "refrakcja": {
+      "opis": "klatka rozbita na dwie fazy + kopia warstwy tła w połowie rozdzielczości",
+      "dlaczegoTakDrogo": "rozbicie na fazy KASUJE usuwanie powierzchni przykrytych: w fazie tła nic go jeszcze nie zasłania, więc drogi shader tła liczy się na KAŻDYM pikselu. Ta sama oszczędność, którą widać w `anomaliaPodlogi`, przestaje działać. Kopia tła to mniejsza część kosztu.",
+      "kosztMs": 2.385,
+      "niepewnoscMs": 0.06,
+      "rozstrzygalny": true
+    },
+    "surowe": {
+      "scienny": {
+        "pelna": {
+          "n": 300,
+          "mean": 0.21,
+          "se": 0.008,
+          "median": 0.2,
+          "p95": 0.5,
+          "max": 0.8
+        },
+        "bez_tla": {
+          "n": 300,
+          "mean": 0.233,
+          "se": 0.008,
+          "median": 0.2,
+          "p95": 0.5,
+          "max": 0.6
+        },
+        "bez_podlogi": {
+          "n": 300,
+          "mean": 0.192,
+          "se": 0.008,
+          "median": 0.2,
+          "p95": 0.5,
+          "max": 0.7
+        },
+        "bez_postaci": {
+          "n": 300,
+          "mean": 0.219,
+          "se": 0.009,
+          "median": 0.2,
+          "p95": 0.4,
+          "max": 1.7
+        },
+        "bez_czastek": {
+          "n": 300,
+          "mean": 0.254,
+          "se": 0.01,
+          "median": 0.2,
+          "p95": 0.5,
+          "max": 2.2
+        },
+        "bez_swiatel": {
+          "n": 300,
+          "mean": 0.26,
+          "se": 0.009,
+          "median": 0.3,
+          "p95": 0.5,
+          "max": 1.3
+        },
+        "pusta": {
+          "n": 300,
+          "mean": 0.128,
+          "se": 0.006,
+          "median": 0.1,
+          "p95": 0.3,
+          "max": 0.7
+        },
+        "dubel": {
+          "n": 300,
+          "mean": 0.255,
+          "se": 0.008,
+          "median": 0.3,
+          "p95": 0.5,
+          "max": 0.8
+        },
+        "bez_postu": {
+          "n": 300,
+          "mean": 0.208,
+          "se": 0.008,
+          "median": 0.2,
+          "p95": 0.4,
+          "max": 1.2
+        },
+        "post_bloom": {
+          "n": 300,
+          "mean": 0.23,
+          "se": 0.008,
+          "median": 0.2,
+          "p95": 0.5,
+          "max": 0.6
+        },
+        "post_grading": {
+          "n": 300,
+          "mean": 0.185,
+          "se": 0.007,
+          "median": 0.2,
+          "p95": 0.4,
+          "max": 0.6
+        },
+        "post_aberracja": {
+          "n": 300,
+          "mean": 0.227,
+          "se": 0.007,
+          "median": 0.2,
+          "p95": 0.4,
+          "max": 0.6
+        },
+        "post_ziarno": {
+          "n": 300,
+          "mean": 0.226,
+          "se": 0.007,
+          "median": 0.2,
+          "p95": 0.4,
+          "max": 1.2
+        },
+        "post_winieta": {
+          "n": 300,
+          "mean": 0.196,
+          "se": 0.007,
+          "median": 0.2,
+          "p95": 0.4,
+          "max": 0.5
+        },
+        "refrakcja": {
+          "n": 300,
+          "mean": 0.309,
+          "se": 0.013,
+          "median": 0.3,
+          "p95": 0.7,
+          "max": 1.8
+        }
+      },
+      "gpu": {
+        "pelna": {
+          "n": 300,
+          "mean": 5.378,
+          "se": 0.023,
+          "median": 5.31,
+          "p95": 6.008,
+          "max": 7.564
+        },
+        "bez_tla": {
+          "n": 300,
+          "mean": 1.685,
+          "se": 0.028,
+          "median": 1.527,
+          "p95": 2.456,
+          "max": 4.447
+        },
+        "bez_podlogi": {
+          "n": 300,
+          "mean": 7.12,
+          "se": 0.033,
+          "median": 6.969,
+          "p95": 8.265,
+          "max": 12.718
+        },
+        "bez_postaci": {
+          "n": 300,
+          "mean": 5.383,
+          "se": 0.033,
+          "median": 5.314,
+          "p95": 6.391,
+          "max": 8.042
+        },
+        "bez_czastek": {
+          "n": 300,
+          "mean": 5.348,
+          "se": 0.03,
+          "median": 5.315,
+          "p95": 6.207,
+          "max": 7.17
+        },
+        "bez_swiatel": {
+          "n": 300,
+          "mean": 5.262,
+          "se": 0.043,
+          "median": 5.3,
+          "p95": 6.197,
+          "max": 7.688
+        },
+        "pusta": {
+          "n": 300,
+          "mean": 0.531,
+          "se": 0.01,
+          "median": 0.495,
+          "p95": 0.851,
+          "max": 1.136
+        },
+        "dubel": {
+          "n": 300,
+          "mean": 5.812,
+          "se": 0.068,
+          "median": 5.477,
+          "p95": 7.903,
+          "max": 11.972
+        },
+        "bez_postu": {
+          "n": 300,
+          "mean": 5.082,
+          "se": 0.034,
+          "median": 5.083,
+          "p95": 5.748,
+          "max": 7.187
+        },
+        "post_bloom": {
+          "n": 300,
+          "mean": 5.337,
+          "se": 0.038,
+          "median": 5.26,
+          "p95": 6.277,
+          "max": 9.888
+        },
+        "post_grading": {
+          "n": 300,
+          "mean": 5.108,
+          "se": 0.02,
+          "median": 5.018,
+          "p95": 5.759,
+          "max": 7.431
+        },
+        "post_aberracja": {
+          "n": 300,
+          "mean": 5.114,
+          "se": 0.049,
+          "median": 5.08,
+          "p95": 6.478,
+          "max": 10.264
+        },
+        "post_ziarno": {
+          "n": 300,
+          "mean": 5.167,
+          "se": 0.047,
+          "median": 5.076,
+          "p95": 6.669,
+          "max": 11.001
+        },
+        "post_winieta": {
+          "n": 300,
+          "mean": 5.219,
+          "se": 0.036,
+          "median": 5.116,
+          "p95": 6.513,
+          "max": 7.487
+        },
+        "refrakcja": {
+          "n": 300,
+          "mean": 7.764,
+          "se": 0.056,
+          "median": 7.701,
+          "p95": 9.242,
+          "max": 12.847
+        }
+      }
+    }
+  },
+  "dzwigniaRenderScale": {
+    "opis": "czas GPU pełnej sceny przy renderScale 1.0 i 0.5 (4× mniej pikseli)",
+    "skala10Ms": {
+      "n": 200,
+      "mean": 5.248,
+      "se": 0.049,
+      "median": 5.295,
+      "p95": 6.027,
+      "max": 8.131
+    },
+    "skala05Ms": {
+      "n": 200,
+      "mean": 2.067,
+      "se": 0.025,
+      "median": 1.937,
+      "p95": 2.892,
+      "max": 3.423
+    },
+    "zysk": 2.54
+  }
+}

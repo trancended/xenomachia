@@ -1,0 +1,47 @@
+# XENOMACHIA — cały stos jednym poleceniem.
+#
+#   docker compose up --build
+#   →  klient  http://localhost:5175
+#   →  serwer  http://localhost:4003/api/stats
+#
+# PORTY: 4000 zajmuje inny proces na tej maszynie, 4001 EVOLUTIONS, 4002 HUNTRIX,
+# 5173 monster_slayer, 5174 HUNTRIX. 4003 i 5175 są sprawdzone `lsof`-em jako
+# wolne i tak samo brzmią w `docs/00-PLAN.md` §4 — kontener i uruchomienie
+# lokalne mają dawać ten sam adres, żeby instrukcje nie rozjeżdżały się z rzeczywistością.
+
+services:
+  vault:
+    build:
+      context: ./apps/vault
+    image: xenomachia-vault
+    container_name: xenomachia-vault
+    environment:
+      PORT: "4003"
+      PHX_HOST: "localhost"
+      # Klucz jest generowany przy starcie, bo ten stos jest do grania lokalnie,
+      # a nie do wystawienia w sieć. Przy wdrożeniu podstaw własny.
+      SECRET_KEY_BASE: "${SECRET_KEY_BASE:-Kk9mQ2xLpR7vT4wY6zA1bC3dE5fG8hJ0nM2qS4uV6xZ8yB1cD3eF5gH7jK9lN0pR}"
+    ports:
+      - "4003:4003"
+    volumes:
+      # Replaye przeżywają przebudowę obrazu — inaczej każdy `build` kasuje
+      # dowody rozegranych meczów, a replay jest tu narzędziem debugowania desyncu.
+      - vault-replays:/app/priv/replays
+    restart: unless-stopped
+
+  client:
+    build:
+      # Kontekstem jest KATALOG GŁÓWNY: klient importuje `@xeno/*` z workspace'u.
+      context: .
+      dockerfile: apps/client/Dockerfile
+    image: xenomachia-client
+    container_name: xenomachia-client
+    ports:
+      - "5175:80"
+    depends_on:
+      vault:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  vault-replays:
